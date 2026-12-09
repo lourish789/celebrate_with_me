@@ -4,89 +4,110 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CELEBRATE MY BDAY WITH ME</title>
+  <meta name="description" content="It's Flourish's birthday! 9,000+ days strong — it all started from Day 1. Drop your wish, light the cake and sing along." />
+  <meta name="theme-color" content="#1c0b38" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Celebrate My Bday With Me — Happy Birthday Flourish!" />
+  <meta property="og:description" content="9,000+ days strong — it all started from Day 1. Drop your wish, light the cake and sing along." />
+  <meta property="og:image" content="images/flourish-1.jpg" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Bungee&family=Caveat:wght@600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Full-screen neon confetti canvas -->
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-  <!-- Eccentric Scrolling Marquee Ticker -->
+  <!-- Background poem — opening lines of Lucille Clifton's "won't you celebrate with me" -->
+  <div class="poem-backdrop" aria-hidden="true">
+    <p>won't you celebrate with me</p>
+    <p>what i have shaped into</p>
+    <p>a kind of life?</p>
+  </div>
+
   <div class="marquee-wrap" aria-hidden="true">
     <div class="marquee-track">
-      <span>★ CELEBRATE MY BDAY WITH ME ★ HAPPY BIRTHDAY FLOURISH ★ DROP YOUR WISH ★ LIGHT THE CAKE ★ GOOD VIBES ONLY ★</span>
-      <span>★ CELEBRATE MY BDAY WITH ME ★ HAPPY BIRTHDAY FLOURISH ★ DROP YOUR WISH ★ LIGHT THE CAKE ★ GOOD VIBES ONLY ★</span>
+      <span>★ HAPPY BIRTHDAY FLOURISH ★ <b class="js-days">9,000+</b> DAYS STRONG ★ IT ALL STARTED FROM DAY 1 ★ TEACH US TO NUMBER OUR DAYS — PSALM 90:12 ★ WON'T YOU CELEBRATE WITH ME? ★ DROP YOUR WISH ★ LIGHT THE CAKE ★ </span>
+      <span>★ HAPPY BIRTHDAY FLOURISH ★ <b class="js-days">9,000+</b> DAYS STRONG ★ IT ALL STARTED FROM DAY 1 ★ TEACH US TO NUMBER OUR DAYS — PSALM 90:12 ★ WON'T YOU CELEBRATE WITH ME? ★ DROP YOUR WISH ★ LIGHT THE CAKE ★ </span>
     </div>
   </div>
 
-  <!-- Floating Pop-Art SVG Stickers -->
+  <!-- Floating stickers & rising balloons -->
   <div class="sticker-field" aria-hidden="true">
-    <!-- Lightning Bolt -->
     <svg class="pop-sticker st-1" width="44" height="44" viewBox="0 0 44 44" fill="none">
       <path d="M24 3L6 25H21L18 41L38 18H23L24 3Z" fill="#FFE600" stroke="#120624" stroke-width="3.5" stroke-linejoin="round"/>
     </svg>
-    <!-- 4-Point Sparkle -->
     <svg class="pop-sticker st-2" width="46" height="46" viewBox="0 0 46 46" fill="none">
       <path d="M23 3L28 18L43 23L28 28L23 43L18 28L3 23L18 18L23 3Z" fill="#00F0FF" stroke="#120624" stroke-width="3.5" stroke-linejoin="round"/>
     </svg>
-    <!-- Starburst Circle -->
     <svg class="pop-sticker st-3" width="46" height="46" viewBox="0 0 46 46" fill="none">
       <circle cx="23" cy="23" r="18" fill="#FF1F8F" stroke="#120624" stroke-width="3.5"/>
       <circle cx="23" cy="23" r="6" fill="#D4FF00" stroke="#120624" stroke-width="3"/>
     </svg>
-    <!-- Pop Diamond -->
     <svg class="pop-sticker st-4" width="42" height="42" viewBox="0 0 42 42" fill="none">
       <rect x="21" y="4" width="24" height="24" rx="4" transform="rotate(45 21 4)" fill="#D4FF00" stroke="#120624" stroke-width="3.5"/>
     </svg>
-    <!-- Zigzag Wave -->
-    <svg class="pop-sticker st-5" width="48" height="28" viewBox="0 0 48 28" fill="none">
-      <path d="M4 22L13 6L22 22L31 6L40 22" stroke="#FF5C00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <svg class="balloon b-1" width="56" height="92" viewBox="0 0 56 92" fill="none">
+      <path d="M28 4C41 4 52 15 52 30C52 46 39 60 28 62C17 60 4 46 4 30C4 15 15 4 28 4Z" fill="#FF1F8F" stroke="#120624" stroke-width="3"/>
+      <path d="M18 16C14 19 12 24 12 29" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+      <path d="M24 62H32L28 68Z" fill="#120624"/>
+      <path d="M28 68C24 74 32 80 27 90" stroke="#120624" stroke-width="2"/>
     </svg>
-    <!-- Striped Circle -->
-    <svg class="pop-sticker st-6" width="40" height="40" viewBox="0 0 40 40" fill="none">
-      <circle cx="20" cy="20" r="16" fill="#FFE600" stroke="#120624" stroke-width="3.5"/>
-      <path d="M9 14H31M9 26H31" stroke="#120624" stroke-width="3.5" stroke-linecap="round"/>
+    <svg class="balloon b-2" width="56" height="92" viewBox="0 0 56 92" fill="none">
+      <path d="M28 4C41 4 52 15 52 30C52 46 39 60 28 62C17 60 4 46 4 30C4 15 15 4 28 4Z" fill="#FFE600" stroke="#120624" stroke-width="3"/>
+      <path d="M18 16C14 19 12 24 12 29" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+      <path d="M24 62H32L28 68Z" fill="#120624"/>
+      <path d="M28 68C32 74 24 80 29 90" stroke="#120624" stroke-width="2"/>
+    </svg>
+    <svg class="balloon b-3" width="56" height="92" viewBox="0 0 56 92" fill="none">
+      <path d="M28 4C41 4 52 15 52 30C52 46 39 60 28 62C17 60 4 46 4 30C4 15 15 4 28 4Z" fill="#00F0FF" stroke="#120624" stroke-width="3"/>
+      <path d="M18 16C14 19 12 24 12 29" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+      <path d="M24 62H32L28 68Z" fill="#120624"/>
+      <path d="M28 68C24 74 32 80 27 90" stroke="#120624" stroke-width="2"/>
+    </svg>
+    <svg class="balloon b-4" width="56" height="92" viewBox="0 0 56 92" fill="none">
+      <path d="M28 4C41 4 52 15 52 30C52 46 39 60 28 62C17 60 4 46 4 30C4 15 15 4 28 4Z" fill="#D4FF00" stroke="#120624" stroke-width="3"/>
+      <path d="M18 16C14 19 12 24 12 29" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+      <path d="M24 62H32L28 68Z" fill="#120624"/>
+      <path d="M28 68C32 74 24 80 29 90" stroke="#120624" stroke-width="2"/>
     </svg>
   </div>
 
-  <!-- Top Bar: Back Arrow + Music Control + Step Counter -->
   <header class="top-bar">
     <div class="top-controls">
-      <button type="button" class="top-back-btn hidden" id="btn-top-back" aria-label="Go back to previous step">
-        ←
-      </button>
+      <button type="button" class="top-back-btn hidden" id="btn-top-back" aria-label="Go back to previous step">←</button>
 
-      <button type="button" class="music-btn" id="btn-music-toggle" aria-pressed="false">
-        <svg class="vinyl-disc" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="12" r="10" fill="#120624"/>
-          <circle cx="12" cy="12" r="6.5" stroke="#D4FF00" stroke-width="1.5" stroke-dasharray="3 2"/>
-          <circle cx="12" cy="12" r="3" fill="#FF1F8F" stroke="#FFFDF5" stroke-width="1.2"/>
-        </svg>
-        <span class="eq-bars" aria-hidden="true">
-          <i></i><i></i><i></i>
-        </span>
-        <span id="music-label">PLAY MUSIC</span>
-      </button>
+      <div class="music-group">
+        <button type="button" class="music-btn" id="btn-music-toggle" aria-pressed="false">
+          <svg class="vinyl-disc" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" fill="#120624"/>
+            <circle cx="12" cy="12" r="6.5" stroke="#D4FF00" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <circle cx="12" cy="12" r="3" fill="#FF1F8F" stroke="#FFFDF5" stroke-width="1.2"/>
+          </svg>
+          <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="music-label">PLAY MUSIC</span>
+        </button>
+        <button type="button" class="music-switch" id="btn-music-switch" aria-label="Switch song" title="Switch song">⇄</button>
+      </div>
     </div>
 
-    <!-- 6 Bold Neon Candles Progress -->
     <nav class="candle-progress" aria-label="Birthday journey progress">
       <div class="candle-step active" data-step="1" title="Welcome"><span class="flame"></span><span class="wax"></span></div>
       <div class="candle-step" data-step="2" title="Birthday Wish"><span class="flame"></span><span class="wax"></span></div>
       <div class="candle-step" data-step="3" title="3 Words"><span class="flame"></span><span class="wax"></span></div>
       <div class="candle-step" data-step="4" title="Birthday Blessing"><span class="flame"></span><span class="wax"></span></div>
       <div class="candle-step" data-step="5" title="Birthday Cake"><span class="flame"></span><span class="wax"></span></div>
-      <div class="candle-step" data-step="6" title="VIP Pass"><span class="flame"></span><span class="wax"></span></div>
+      <div class="candle-step" data-step="6" title="Birthday Card"><span class="flame"></span><span class="wax"></span></div>
     </nav>
   </header>
 
   <main class="stage">
-    <!-- ================= SCREEN 1: WELCOME & NAME ================= -->
+    <!-- ================= SCREEN 1: WELCOME ================= -->
     <section class="screen active" id="screen-1" data-screen="1">
       <div class="card card-acid">
         <div class="tilt-sticker sticker-yellow">★ OFFICIAL BDAY PORTAL ★</div>
@@ -98,26 +119,29 @@
           <figure class="hero-photo-frame frame-right">
             <img src="images/flourish-2.jpg" alt="Smiling portrait of Flourish" />
           </figure>
+          <span class="day-one-chip">DAY 1 → TODAY</span>
         </div>
 
         <h1>CELEBRATE MY BDAY <span class="highlight-box">WITH ME!</span></h1>
+
+        <div class="days-strip">
+          <div class="days-count">
+            <small>WE ARE</small>
+            <strong><span id="days-count">1</span><span class="days-plus" id="days-plus">+</span></strong>
+            <small>DAYS STRONG</small>
+          </div>
+          <p class="days-copy">It all started from <b>Day 1</b> — and every single day since has been grace.</p>
+        </div>
+
         <p class="subtitle">
-          It's <strong>Flourish's</strong> big day! Turn up the sound, drop your loudest wish,
+          It's <strong>Flourish's</strong> big day! Turn up the sound, drop your loudest wish
           and light up the cake. First — who's stepping into the party?
         </p>
 
         <form id="form-step-1" class="step-form" novalidate>
           <div class="field-group">
             <label for="viewer-name" class="field-label">YOUR NAME *</label>
-            <input
-              type="text"
-              id="viewer-name"
-              class="brutal-input"
-              placeholder="Type your name (e.g. Tunde, Ada, Chief...)"
-              autocomplete="given-name"
-              maxlength="50"
-              required
-            />
+            <input type="text" id="viewer-name" class="brutal-input" placeholder="Type your name (e.g. Tunde, Ada, Chief...)" autocomplete="given-name" maxlength="50" required />
             <p class="field-error" id="error-name" role="alert"></p>
           </div>
 
@@ -132,10 +156,13 @@
             </div>
           </div>
 
-          <button type="submit" class="btn btn-hot btn-lg">
-            ENTER THE PARTY →
-          </button>
+          <button type="submit" class="btn btn-hot btn-lg">ENTER THE PARTY →</button>
         </form>
+
+        <blockquote class="verse">
+          <p>“So teach us to number our days, that we may apply our hearts unto wisdom.”</p>
+          <cite>Psalm 90:12</cite>
+        </blockquote>
       </div>
     </section>
 
@@ -144,20 +171,11 @@
       <div class="card card-cyan">
         <div class="tilt-sticker sticker-pink">STEP 2 / 6 • DROP YOUR WISH</div>
         <h2>YO <span class="viewer-name-slot highlight-ink">FRIEND</span>!</h2>
-        <p class="subtitle">
-          Pour out your sweetest, wildest, or funniest birthday wish for Flourish below!
-        </p>
+        <p class="subtitle">Pour out your sweetest, wildest or funniest birthday wish for Flourish.</p>
 
         <form id="form-step-2" class="step-form" novalidate>
           <div class="note-card-wrap">
-            <textarea
-              id="viewer-wish"
-              class="brutal-textarea"
-              rows="4"
-              maxlength="400"
-              placeholder="Happy Birthday Flourish!! Wishing you soft life, crazy wins, endless laughter..."
-              required
-            ></textarea>
+            <textarea id="viewer-wish" class="brutal-textarea" rows="4" maxlength="400" placeholder="Happy Birthday Flourish!! Wishing you soft life, crazy wins, endless laughter..." required></textarea>
             <span class="char-count"><span id="wish-char-count">0</span>/400</span>
           </div>
           <p class="field-error" id="error-wish" role="alert"></p>
@@ -170,13 +188,17 @@
               <button type="button" class="pill-btn stamp-btn" data-value="BIG WINS">▲ BIG WINS</button>
               <button type="button" class="pill-btn stamp-btn" data-value="MAIN CHARACTER">◆ MAIN CHARACTER</button>
               <button type="button" class="pill-btn stamp-btn" data-value="ENDLESS LAUGHS">● ENDLESS LAUGHS</button>
+              <button type="button" class="pill-btn stamp-btn" data-value="DIVINE FAVOUR">✝ DIVINE FAVOUR</button>
             </div>
           </div>
 
-          <div class="btn-row">
-            <button type="submit" class="btn btn-hot btn-lg">SEAL MY WISH →</button>
-          </div>
+          <button type="submit" class="btn btn-hot btn-lg">SEAL MY WISH →</button>
         </form>
+
+        <blockquote class="verse">
+          <p>“The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee.”</p>
+          <cite>Numbers 6:24–25</cite>
+        </blockquote>
       </div>
     </section>
 
@@ -185,21 +207,19 @@
       <div class="card card-yellow">
         <div class="tilt-sticker sticker-cobalt">STEP 3 / 6 • RAPID FIRE</div>
         <h2>FLOURISH IN <span class="highlight-pink">3 WORDS</span>!</h2>
-        <p class="subtitle">
-          No overthinking, <span class="viewer-name-slot">friend</span> — first 3 words that scream Flourish!
-        </p>
+        <p class="subtitle">No overthinking, <span class="viewer-name-slot">friend</span> — first 3 words that scream Flourish!</p>
 
         <form id="form-step-3" class="step-form" novalidate>
           <div class="three-words-grid">
-            <div class="word-input-box wbox-1">
+            <div class="word-input-box">
               <span class="word-num">01</span>
               <input type="text" id="word-1" class="word-input" placeholder="Iconic" maxlength="22" required />
             </div>
-            <div class="word-input-box wbox-2">
+            <div class="word-input-box">
               <span class="word-num">02</span>
               <input type="text" id="word-2" class="word-input" placeholder="Brilliant" maxlength="22" required />
             </div>
-            <div class="word-input-box wbox-3">
+            <div class="word-input-box">
               <span class="word-num">03</span>
               <input type="text" id="word-3" class="word-input" placeholder="Unstoppable" maxlength="22" required />
             </div>
@@ -215,25 +235,28 @@
               <button type="button" class="mini-chip">Hilarious</button>
               <button type="button" class="mini-chip">Unstoppable</button>
               <button type="button" class="mini-chip">Radiant</button>
+              <button type="button" class="mini-chip">Godly</button>
+              <button type="button" class="mini-chip">Visionary</button>
             </div>
           </div>
 
-          <div class="btn-row">
-            <button type="submit" class="btn btn-hot btn-lg">NEXT UP →</button>
-          </div>
+          <button type="submit" class="btn btn-hot btn-lg">NEXT UP →</button>
         </form>
+
+        <blockquote class="verse">
+          <p>“I will praise thee; for I am fearfully and wonderfully made.”</p>
+          <cite>Psalm 139:14</cite>
+        </blockquote>
       </div>
     </section>
 
-    <!-- ================= SCREEN 4: MONEY QUESTION (RUNAWAY NO) ================= -->
+    <!-- ================= SCREEN 4: MONEY QUESTION ================= -->
     <section class="screen" id="screen-4" data-screen="4">
       <div class="card card-magenta" id="money-card">
-        <div class="tilt-sticker sticker-lime">STEP 4 / 6 • SERIOUS QUESTION</div>
+        <div class="tilt-sticker sticker-lime">STEP 4 / 6 • BIG QUESTION</div>
 
-        <!-- Question View -->
         <div id="money-question-view">
           <div class="svg-emblem" aria-hidden="true">
-            <!-- Pop-Art Banknote / Cash Emblem SVG -->
             <svg width="74" height="50" viewBox="0 0 74 50" fill="none">
               <rect x="4" y="8" width="66" height="38" rx="8" fill="#120624"/>
               <rect x="2" y="4" width="66" height="38" rx="8" fill="#D4FF00" stroke="#120624" stroke-width="3.5"/>
@@ -243,41 +266,25 @@
             </svg>
           </div>
           <h2>HOLD ON, <span class="viewer-name-slot highlight-box">FRIEND</span>!</h2>
-          <p class="subtitle big-prompt">
-            Would you like to bless Flourish with some birthday money today?
-          </p>
+          <p class="subtitle big-prompt">Would you like to bless Flourish with some birthday money today?</p>
 
           <div class="runaway-arena" id="money-arena">
-            <button type="button" class="btn btn-lime btn-yes" id="btn-money-yes">
-              YES, OF COURSE!
-            </button>
-            <button
-              type="button"
-              class="btn btn-no runaway-btn"
-              id="btn-money-no"
-              tabindex="-1"
-              aria-label="No (unclickable playful button)"
-            >
-              NO
-            </button>
+            <button type="button" class="btn btn-lime btn-yes" id="btn-money-yes">YES, OF COURSE!</button>
+            <button type="button" class="btn btn-no runaway-btn" id="btn-money-no" tabindex="-1" aria-label="No (unclickable playful button)">NO</button>
           </div>
 
-          <p class="playful-hint" id="money-hint">Go ahead, try clicking NO...</p>
+          <p class="playful-hint" id="money-hint">Go ahead, choose YES or NO...</p>
         </div>
 
-        <!-- Sweet Reveal View -->
         <div id="money-reveal-view" class="hidden">
           <div class="svg-emblem bounce-in" aria-hidden="true">
-            <!-- Pop-Art Heartburst SVG -->
             <svg width="64" height="58" viewBox="0 0 64 58" fill="none">
               <path d="M32 52C32 52 8 37 8 19.5C8 11.5 14.2 6 21.5 6C26.2 6 30 8.5 32 12C34 8.5 37.8 6 42.5 6C49.8 6 56 11.5 56 19.5C56 37 32 52 32 52Z" fill="#FF1F8F" stroke="#120624" stroke-width="4" stroke-linejoin="round"/>
               <path d="M21 15C17 15 15 18 15 21" stroke="#FFE600" stroke-width="3.5" stroke-linecap="round"/>
             </svg>
           </div>
           <h2 class="sweet-title">OH, HOW SWEET OF YOU!</h2>
-          <p class="subtitle">
-            Certified VIP behavior, <span class="viewer-name-slot">friend</span>! Drop that birthday alert right here:
-          </p>
+          <p class="subtitle">Certified VIP behaviour, <span class="viewer-name-slot">friend</span>! Drop that birthday alert right here:</p>
 
           <div class="bank-card">
             <div class="bank-card-top">
@@ -293,9 +300,7 @@
                 <span class="bank-label">ACCOUNT NUMBER</span>
                 <div class="bank-number" id="account-number">7069264849</div>
               </div>
-              <button type="button" class="btn-copy" id="btn-copy-account">
-                <span id="copy-label">COPY NUMBER</span>
-              </button>
+              <button type="button" class="btn-copy" id="btn-copy-account"><span id="copy-label">COPY NUMBER</span></button>
             </div>
             <div class="bank-card-bottom">
               <div>
@@ -309,75 +314,54 @@
             </div>
           </div>
 
-          <p class="copy-gate-note" id="copy-gate-note">
-            Copy the account number above to unlock the next page.
-          </p>
-
-          <button type="button" class="btn btn-lime btn-lg btn-locked" id="btn-money-continue" disabled>
-            COPY ACCOUNT FIRST TO CONTINUE
-          </button>
+          <p class="copy-gate-note" id="copy-gate-note">Copy the account number above to unlock the next page.</p>
+          <button type="button" class="btn btn-lime btn-lg btn-locked" id="btn-money-continue" disabled>COPY ACCOUNT FIRST TO CONTINUE</button>
         </div>
+
+        <blockquote class="verse">
+          <p>“Every man according as he purposeth in his heart, so let him give… for God loveth a cheerful giver.”</p>
+          <cite>2 Corinthians 9:7</cite>
+        </blockquote>
       </div>
     </section>
 
-    <!-- ================= SCREEN 5: STRAIGHT TO THE BIRTHDAY CAKE ================= -->
+    <!-- ================= SCREEN 5: BIRTHDAY CAKE + SING-ALONG ================= -->
     <section class="screen" id="screen-5" data-screen="5">
       <div class="card card-cobalt">
         <div class="tilt-sticker sticker-yellow">STEP 5 / 6 • CAKE TIME</div>
         <h2 id="cake-headline" class="text-on-dark">TAP THE CAKE TO LIGHT IT UP!</h2>
         <p class="subtitle text-on-dark-muted" id="cake-subtext">
-          Light Flourish's disco birthday cake, <span class="viewer-name-slot">friend</span> — this also delivers your wish directly to Flourish!
+          Light Flourish's disco birthday cake, <span class="viewer-name-slot">friend</span> — this also delivers your wish straight to Flourish!
         </p>
 
-        <button
-          type="button"
-          class="cake-stage"
-          id="interactive-cake"
-          aria-label="Tap to light the birthday cake candles"
-        >
+        <button type="button" class="cake-stage" id="interactive-cake" aria-label="Tap to light the birthday cake candles">
           <svg class="cake-svg" viewBox="0 0 260 230" fill="none" xmlns="http://www.w3.org/2000/svg">
             <ellipse cx="130" cy="204" rx="108" ry="18" fill="#120624" />
             <ellipse cx="130" cy="198" rx="100" ry="15" fill="#D4FF00" stroke="#120624" stroke-width="4" />
-
             <rect x="44" y="130" width="172" height="68" rx="16" fill="#FF1F8F" stroke="#120624" stroke-width="4" />
-            <path
-              d="M44 146C44 137 51 130 60 130H200C209 130 216 137 216 146V154C206 163 195 151 184 159C173 167 163 149 152 158C141 167 131 150 120 159C109 168 99 150 88 159C77 167 66 151 56 159C49 164 44 158 44 154V146Z"
-              fill="#00F0FF"
-              stroke="#120624"
-              stroke-width="3.5"
-            />
+            <path d="M44 146C44 137 51 130 60 130H200C209 130 216 137 216 146V154C206 163 195 151 184 159C173 167 163 149 152 158C141 167 131 150 120 159C109 168 99 150 88 159C77 167 66 151 56 159C49 164 44 158 44 154V146Z" fill="#00F0FF" stroke="#120624" stroke-width="3.5" />
             <rect x="66" y="172" width="12" height="6" rx="3" transform="rotate(-18 66 172)" fill="#FFE600" stroke="#120624" stroke-width="2" />
             <rect x="100" y="178" width="12" height="6" rx="3" transform="rotate(14 100 178)" fill="#D4FF00" stroke="#120624" stroke-width="2" />
             <rect x="136" y="170" width="12" height="6" rx="3" transform="rotate(-12 136 170)" fill="#FFFFFF" stroke="#120624" stroke-width="2" />
             <rect x="172" y="176" width="12" height="6" rx="3" transform="rotate(20 172 176)" fill="#FFE600" stroke="#120624" stroke-width="2" />
-
             <rect x="72" y="82" width="116" height="52" rx="14" fill="#FFE600" stroke="#120624" stroke-width="4" />
-            <path
-              d="M72 95C72 88 78 82 86 82H174C182 82 188 88 188 95V102C180 110 171 99 162 106C153 113 145 98 136 106C127 114 119 99 110 106C101 113 93 99 84 106C77 111 72 105 72 102V95Z"
-              fill="#FF5C00"
-              stroke="#120624"
-              stroke-width="3.5"
-            />
+            <path d="M72 95C72 88 78 82 86 82H174C182 82 188 88 188 95V102C180 110 171 99 162 106C153 113 145 98 136 106C127 114 119 99 110 106C101 113 93 99 84 106C77 111 72 105 72 102V95Z" fill="#FF5C00" stroke="#120624" stroke-width="3.5" />
             <rect x="97" y="111" width="26" height="14" rx="4" fill="#120624" />
             <rect x="137" y="111" width="26" height="14" rx="4" fill="#120624" />
             <line x1="123" y1="116" x2="137" y2="116" stroke="#120624" stroke-width="4" />
             <line x1="102" y1="115" x2="112" y2="115" stroke="#00F0FF" stroke-width="2.5" stroke-linecap="round" />
             <line x1="142" y1="115" x2="152" y2="115" stroke="#00F0FF" stroke-width="2.5" stroke-linecap="round" />
             <path d="M123 128C127 132 133 132 137 128" stroke="#120624" stroke-width="3.2" stroke-linecap="round" />
-
             <g class="cake-candles">
               <rect x="94" y="46" width="14" height="36" rx="4" fill="#00F0FF" stroke="#120624" stroke-width="3" />
               <rect x="123" y="38" width="14" height="44" rx="4" fill="#D4FF00" stroke="#120624" stroke-width="3" />
               <rect x="152" y="46" width="14" height="36" rx="4" fill="#FF1F8F" stroke="#120624" stroke-width="3" />
             </g>
-
             <g class="cake-flames" id="cake-flames">
               <path class="svg-flame" d="M101 18C109 28 109 39 101 44C93 39 93 28 101 18Z" fill="#FF5C00" stroke="#120624" stroke-width="2.5" />
               <path class="svg-flame" d="M101 27C105 32 105 38 101 41C97 38 97 32 101 27Z" fill="#FFE600" />
-
               <path class="svg-flame" d="M130 8C139 20 139 32 130 37C121 32 121 20 130 8Z" fill="#FF5C00" stroke="#120624" stroke-width="2.5" />
               <path class="svg-flame" d="M130 18C134 24 134 30 130 33C126 30 126 24 130 18Z" fill="#FFE600" />
-
               <path class="svg-flame" d="M159 18C167 28 167 39 159 44C151 39 151 28 159 18Z" fill="#FF5C00" stroke="#120624" stroke-width="2.5" />
               <path class="svg-flame" d="M159 27C163 32 163 38 159 41C155 38 155 32 159 27Z" fill="#FFE600" />
             </g>
@@ -385,86 +369,99 @@
           <span class="tap-pill" id="cake-tap-pill">TAP TO LIGHT</span>
         </button>
 
+        <div class="karaoke hidden" id="karaoke">
+          <span class="karaoke-label">♫ SING ALONG!</span>
+          <p class="karaoke-line" id="karaoke-line">Happy birthday to you</p>
+          <p class="karaoke-next" id="karaoke-next">Happy birthday to you</p>
+        </div>
+
         <div id="cake-after-actions" class="hidden">
           <p class="save-status" id="save-status-msg">Sending your wish to Flourish...</p>
-          <button type="button" class="btn btn-lime btn-lg" id="btn-to-keepsake">
-            OPEN MY VIP BDAY PASS →
-          </button>
+          <button type="button" class="btn btn-lime btn-lg" id="btn-to-keepsake">OPEN MY CARD →</button>
         </div>
+
+        <blockquote class="verse verse-dark">
+          <p>“This is the day which the LORD hath made; we will rejoice and be glad in it.”</p>
+          <cite>Psalm 118:24</cite>
+        </blockquote>
       </div>
     </section>
 
-    <!-- ================= SCREEN 6: KEEPSAKE VIP PASS FINALE ================= -->
+    <!-- ================= SCREEN 6: BIRTHDAY CARD FINALE ================= -->
     <section class="screen" id="screen-6" data-screen="6">
       <div class="card card-acid">
-        <div class="tilt-sticker sticker-pink">★ WISH DELIVERED TO FLOURISH ★</div>
+        <div class="tilt-sticker sticker-pink">★ WISH DELIVERED ★</div>
         <h2>YOU ROCK, <span class="viewer-name-slot highlight-box">FRIEND</span>!</h2>
-        <p class="subtitle">
-          Your birthday wish has been sent privately to Flourish! Download your VIP pass or share it on WhatsApp:
-        </p>
+        <p class="subtitle">Your wish has been sent privately to Flourish. Here's your birthday card — save it or share it!</p>
 
-        <!-- Eccentric VIP Postcard -->
-        <article class="postcard" id="keepsake-postcard">
-          <div class="postcard-header">
-            <div>
-              <h3 class="postcard-celebrant">Celebrating with Flourish on his special day!</h3>
-            </div>
-            <span class="postcard-stamp-badge">★ VIP<br />PASS</span>
+        <article class="bday-card" id="keepsake-postcard">
+          <div class="bc-band">
+            <span class="bc-kicker">★ DAY <span class="js-days">9,000+</span> • VIP PASS ★</span>
+            <h3 class="bc-title">Happy Birthday <span>Flourish!</span></h3>
           </div>
 
-          <div class="postcard-main">
-            <div class="postcard-photo-wrap">
+          <div class="bc-body">
+            <figure class="bc-photo">
+              <span class="bc-tape" aria-hidden="true"></span>
               <img id="postcard-photo" src="images/flourish-1.jpg" alt="Flourish" />
-            </div>
-
-            <div class="postcard-content">
-              <span class="postcard-wish-lead">I wish him ...</span>
-              <p class="postcard-quote" id="postcard-wish-text">
-                Wishing you the happiest birthday ever!
-              </p>
-              <div class="postcard-stamps" id="postcard-stamps"></div>
+            </figure>
+            <div class="bc-message">
+              <span class="bc-lead">I wish him…</span>
+              <p class="bc-wish" id="postcard-wish-text">Wishing you the happiest birthday ever!</p>
+              <div class="bc-stamps" id="postcard-stamps"></div>
             </div>
           </div>
 
-          <div class="postcard-words">
-            <span class="postcard-words-label">FLOURISH IN 3 WORDS:</span>
-            <div class="postcard-words-list" id="postcard-words-list"></div>
+          <div class="bc-words">
+            <span class="bc-words-label">FLOURISH IN 3 WORDS</span>
+            <div class="bc-words-list" id="postcard-words-list"></div>
           </div>
 
-          <div class="postcard-footer">
-            <div class="postcard-from">
-              <span>FROM</span>
+          <p class="bc-verse">“So teach us to number our days, that we may apply our hearts unto wisdom.” <cite>— Psalm 90:12</cite></p>
+
+          <footer class="bc-foot">
+            <div class="bc-from">
+              <span>With love,</span>
               <strong id="postcard-from-name">Friend</strong>
-              <span class="postcard-rel" id="postcard-rel-badge"></span>
+              <em id="postcard-rel-badge"></em>
             </div>
-            <div class="postcard-perks">
-              <span>★ BLESSED</span>
-              <span>✦ CAKE LIT</span>
-            </div>
-          </div>
+            <div class="bc-seal" aria-hidden="true"><b class="js-days">9,000+</b><span>DAYS<br />STRONG</span></div>
+          </footer>
         </article>
 
         <div class="finale-actions">
-          <button type="button" class="btn btn-hot" id="btn-download-card">
-            DOWNLOAD PASS ↓
-          </button>
-          <a
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-whatsapp"
-            id="btn-share-whatsapp"
-          >
-            SEND TO WHATSAPP →
-          </a>
+          <button type="button" class="btn btn-hot" id="btn-download-card">DOWNLOAD CARD ↓</button>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" id="btn-share-whatsapp">WHATSAPP IT →</a>
+          <button type="button" class="btn btn-lime finale-share hidden" id="btn-share-image">SHARE CARD IMAGE ↗</button>
         </div>
 
-        <div class="finale-sub-links">
-          <button type="button" class="btn btn-white btn-sm" id="btn-replay">↺ SIGN ANOTHER CARD</button>
-        </div>
+        <figure class="poem-card">
+          <blockquote>won't you celebrate with me<br />what i have shaped into<br />a kind of life?</blockquote>
+          <figcaption>
+            — Lucille Clifton,
+            <a href="https://www.poetryfoundation.org/poems/50974/wont-you-celebrate-with-me" target="_blank" rel="noopener noreferrer">“won't you celebrate with me”</a>
+          </figcaption>
+        </figure>
+
+        <p class="finale-days">We are <b class="js-days">9,000+</b> days strong. It all started from Day 1. 🎉</p>
+
+        <button type="button" class="btn btn-white btn-sm" id="btn-replay">↺ SIGN ANOTHER CARD</button>
+
+        <blockquote class="verse">
+          <p>“The path of the just is as the shining light, that shineth more and more unto the perfect day.”</p>
+          <cite>Proverbs 4:18</cite>
+        </blockquote>
       </div>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <p>
+      Background poem: opening lines of
+      <a href="https://www.poetryfoundation.org/poems/50974/wont-you-celebrate-with-me" target="_blank" rel="noopener noreferrer">“won't you celebrate with me”</a>
+      by Lucille Clifton · Scripture: KJV
+    </p>
+  </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
