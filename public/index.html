@@ -19,8 +19,8 @@
   <!-- Eccentric Scrolling Marquee Ticker -->
   <div class="marquee-wrap" aria-hidden="true">
     <div class="marquee-track">
-      <span>★ CELEBRATE MY BDAY WITH ME ★ HAPPY BIRTHDAY FLOURISH OLAIYA ★ DROP YOUR WISH ★ LIGHT THE CAKE ★ GOOD VIBES ONLY ★</span>
-      <span>★ CELEBRATE MY BDAY WITH ME ★ HAPPY BIRTHDAY FLOURISH OLAIYA ★ DROP YOUR WISH ★ LIGHT THE CAKE ★ GOOD VIBES ONLY ★</span>
+      <span>★ CELEBRATE MY BDAY WITH ME ★ HAPPY BIRTHDAY FLOURISH ★ DROP YOUR WISH ★ LIGHT THE CAKE ★ GOOD VIBES ONLY ★</span>
+      <span>★ CELEBRATE MY BDAY WITH ME ★ HAPPY BIRTHDAY FLOURISH ★ DROP YOUR WISH ★ LIGHT THE CAKE ★ GOOD VIBES ONLY ★</span>
     </div>
   </div>
 
@@ -66,7 +66,7 @@
         <span class="eq-bars" aria-hidden="true">
           <i></i><i></i><i></i>
         </span>
-        <span id="music-label">PLAY BDAY SONG</span>
+        <span id="music-label">PLAY MUSIC</span>
       </button>
     </div>
 
@@ -87,18 +87,18 @@
       <div class="card card-acid">
         <div class="tilt-sticker sticker-yellow">★ OFFICIAL BDAY PORTAL ★</div>
 
-        <div class="disco-badge" aria-hidden="true">
-          <!-- Custom Pop-Art Party Crown & Starburst SVG -->
-          <svg width="52" height="44" viewBox="0 0 52 44" fill="none">
-            <path d="M6 34L3 12L16 21L26 6L36 21L49 12L46 34H6Z" fill="#FFE600" stroke="#120624" stroke-width="3.5" stroke-linejoin="round"/>
-            <rect x="6" y="34" width="40" height="7" rx="3" fill="#D4FF00" stroke="#120624" stroke-width="3.5"/>
-            <circle cx="26" cy="24" r="3.5" fill="#FF1F8F" stroke="#120624" stroke-width="2"/>
-          </svg>
+        <div class="hero-gallery" aria-label="Birthday portraits of Flourish">
+          <figure class="hero-photo-frame frame-left">
+            <img src="images/flourish-1.jpg" alt="Portrait of Flourish" />
+          </figure>
+          <figure class="hero-photo-frame frame-right">
+            <img src="images/flourish-2.jpg" alt="Smiling portrait of Flourish" />
+          </figure>
         </div>
 
         <h1>CELEBRATE MY BDAY <span class="highlight-box">WITH ME!</span></h1>
         <p class="subtitle">
-          It's <strong>Flourish Olaiya's</strong> big day! Turn up the sound, drop your loudest wish,
+          It's <strong>Flourish's</strong> big day! Turn up the sound, drop your loudest wish,
           and light up the cake. First — who's stepping into the party?
         </p>
 
@@ -307,8 +307,12 @@
             </div>
           </div>
 
-          <button type="button" class="btn btn-lime btn-lg" id="btn-money-continue">
-            SHOW ME THE CAKE →
+          <p class="copy-gate-note" id="copy-gate-note">
+            Copy the account number above to unlock the next page.
+          </p>
+
+          <button type="button" class="btn btn-lime btn-lg btn-locked" id="btn-money-continue" disabled>
+            COPY ACCOUNT FIRST TO CONTINUE
           </button>
         </div>
       </div>
@@ -401,17 +405,23 @@
         <article class="postcard" id="keepsake-postcard">
           <div class="postcard-header">
             <div>
-              <span class="postcard-kicker">CELEBRATE MY BDAY WITH ME</span>
-              <h3 class="postcard-celebrant">FLOURISH OLAIYA</h3>
+              <h3 class="postcard-celebrant">Celebrating with Flourish on his special day!</h3>
             </div>
             <span class="postcard-stamp-badge">★ VIP<br />PASS</span>
           </div>
 
-          <div class="postcard-body">
-            <p class="postcard-quote" id="postcard-wish-text">
-              "Wishing you the happiest birthday ever!"
-            </p>
-            <div class="postcard-stamps" id="postcard-stamps"></div>
+          <div class="postcard-main">
+            <div class="postcard-photo-wrap">
+              <img id="postcard-photo" src="images/flourish-1.jpg" alt="Flourish" />
+            </div>
+
+            <div class="postcard-content">
+              <span class="postcard-wish-lead">I wish him ...</span>
+              <p class="postcard-quote" id="postcard-wish-text">
+                Wishing you the happiest birthday ever!
+              </p>
+              <div class="postcard-stamps" id="postcard-stamps"></div>
+            </div>
           </div>
 
           <div class="postcard-words">

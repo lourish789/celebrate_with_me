@@ -1,9 +1,11 @@
 /* =========================================================
-   CELEBRATE MY BDAY WITH ME — Interactive Logic + Bday Song
+   CELEBRATE MY BDAY WITH ME — Logic, Schubert Serenade & PNG
    ========================================================= */
 
 (() => {
   "use strict";
+
+  const PORTRAITS = ["images/flourish-1.jpg", "images/flourish-2.jpg"];
 
   const state = {
     currentStep: 1,
@@ -12,8 +14,10 @@
     wish: "",
     stamps: [],
     words: ["", "", ""],
+    accountCopied: false,
     cakeLit: false,
     savedToDb: false,
+    cardPhoto: PORTRAITS[0],
   };
 
   const $ = (sel, parent = document) => parent.querySelector(sel);
@@ -38,80 +42,121 @@
     });
   }
 
-  function goToStep(stepNum) {
-    state.currentStep = stepNum;
-    screens.forEach((screen) => {
-      screen.classList.toggle("active", Number(screen.dataset.screen) === stepNum);
-    });
-    candleSteps.forEach((candle) => {
-      const idx = Number(candle.dataset.step);
-      candle.classList.toggle("completed", idx < stepNum);
-      candle.classList.toggle("active", idx === stepNum);
-    });
-    if (stepNum === 6) {
-      renderPostcard();
+  function pickAlternatingPortrait() {
+    let idx = 0;
+    try {
+      const prev = Number(localStorage.getItem("flourish_card_photo_idx"));
+      idx = Number.isNaN(prev) ? 0 : (prev + 1) % PORTRAITS.length;
+      localStorage.setItem("flourish_card_photo_idx", String(idx));
+    } catch {
+      idx = Math.floor(Math.random() * PORTRAITS.length);
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    state.cardPhoto = PORTRAITS[idx];
+    const imgEl = $("#postcard-photo");
+    if (imgEl) imgEl.src = state.cardPhoto;
   }
 
   // =========================================================
-  // WEB AUDIO POLYPHONIC "HAPPY BIRTHDAY" BACKGROUND SONG
+  // DUAL-TRACK AUDIO ENGINE
+  // 1) Schubert — Ständchen (Serenade, D. 957 No. 4) on all pages
+  // 2) Lively Happy Birthday ONLY when the Cake (Screen 5) is onscreen
   // =========================================================
   const musicBtn = $("#btn-music-toggle");
   const musicLabel = $("#music-label");
 
-  const BirthdaySynth = (() => {
+  const AudioEngine = (() => {
     let audioCtx = null;
     let isPlaying = false;
+    let currentTrack = "serenade"; // "serenade" | "birthday"
     let stepIndex = 0;
     let timerId = null;
 
-    // Frequencies (Hz) in Key of C / G-pickup
     const N = {
-      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23,
-      G4: 392.00, A4: 440.00, Bb4: 466.16, B4: 493.88,
-      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99,
-      C3: 130.81, F3: 174.61, G3: 196.00, A3: 220.00,
+      D2: 73.42, G2: 98.00, A2: 110.00, Bb2: 116.54,
+      C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08,
+      C4: 261.63, Cs4: 277.18, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, B4: 493.88,
+      C5: 523.25, Cs5: 554.37, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00,
     };
 
-    // Full "Happy Birthday to You" melody: [melodyFreq, beats, chordFreqs]
-    const SONG = [
-      // Happy birthday to you
+    // Schubert — Ständchen (Serenade, D. 957 No. 4) in D minor (3/4 lyrical phrasing)
+    // Format: [melodyFreq, beats, accompanimentChord]
+    const SERENADE = [
+      // Gentle 2-bar classical piano intro (Dm)
+      [0,     1.0, [N.D3, N.F3, N.A3]],
+      [0,     0.5, [N.F3, N.A3, N.D4]],
+      [0,     0.5, [N.A3, N.D4]],
+      [0,     1.0, [N.D3, N.F3, N.A3]],
+      // Bar 1-2: Famous triplet-like opening motif (A - Bb - A - D5 - A)
+      [N.A4,  0.35, [N.D3, N.F3, N.A3]],
+      [N.Bb4, 0.35, null],
+      [N.A4,  0.30, null],
+      [N.D5,  1.25, [N.F3, N.A3, N.D4]],
+      [N.A4,  0.75, [N.D3, N.A3]],
+      // Bar 3-4: (G - A - G - D5 - G) over Gm
+      [N.G4,  0.35, [N.G2, N.D3, N.Bb3]],
+      [N.A4,  0.35, null],
+      [N.G4,  0.30, null],
+      [N.D5,  1.25, [N.G3, N.Bb3, N.D4]],
+      [N.G4,  0.75, [N.G3, N.D4]],
+      // Bar 5-6: (F - G - F - A - F - E - D) over Dm -> A7
+      [N.F4,  0.35, [N.D3, N.F3, N.A3]],
+      [N.G4,  0.35, null],
+      [N.F4,  0.30, null],
+      [N.A4,  1.0,  [N.F3, N.A3]],
+      [N.F4,  0.5,  null],
+      [N.E4,  0.5,  [N.A2, N.E3, N.Cs4]],
+      [N.D4,  1.5,  [N.D3, N.F3, N.A3]],
+      [0,     0.5,  [N.A3, N.D4]],
+      // Bar 7-8: Rising lyric phrase (A - Bb - A - F5 - D5 - A)
+      [N.A4,  0.35, [N.D3, N.F3, N.A3]],
+      [N.Bb4, 0.35, null],
+      [N.A4,  0.30, null],
+      [N.F5,  1.25, [N.Bb2, N.F3, N.D4]],
+      [N.D5,  0.75, [N.Bb3, N.D4]],
+      // Bar 9-10: Warm resolution (C5 - Bb4 - A4 - G4 - F4 - E4 - D4)
+      [N.C5,  0.75, [N.C3, N.G3, N.Bb3]],
+      [N.Bb4, 0.75, null],
+      [N.A4,  1.0,  [N.F3, N.A3, N.C4]],
+      [N.G4,  0.75, [N.G3, N.Bb3, N.E4]],
+      [N.F4,  0.75, [N.A2, N.F3, N.A3]],
+      [N.E4,  1.0,  [N.A2, N.E3, N.Cs4]],
+      [N.D4,  2.0,  [N.D3, N.F3, N.A3]],
+      [0,     0.8,  null],
+    ];
+
+    // Lively, upbeat "Happy Birthday to You" (ONLY on Cake Screen 5)
+    const BIRTHDAY = [
       [N.G4, 0.75, [N.C3, N.E4]],
       [N.G4, 0.25, null],
       [N.A4, 1.0,  [N.C3, N.E4, N.G4]],
-      [N.G4, 1.0,  null],
+      [N.G4, 1.0,  [N.C3, N.G4]],
       [N.C5, 1.0,  [N.C3, N.E4, N.G4]],
-      [N.B4, 2.0,  [N.G3, N.D4, N.G4]],
-      // Happy birthday to you
+      [N.B4, 1.8,  [N.G3, N.D4, N.G4]],
+
       [N.G4, 0.75, [N.G3, N.D4]],
       [N.G4, 0.25, null],
       [N.A4, 1.0,  [N.G3, N.D4, N.F4]],
-      [N.G4, 1.0,  null],
+      [N.G4, 1.0,  [N.G3, N.F4]],
       [N.D5, 1.0,  [N.G3, N.B4]],
-      [N.C5, 2.0,  [N.C3, N.E4, N.G4]],
-      // Happy birthday dear Flourish
+      [N.C5, 1.8,  [N.C3, N.E4, N.G4]],
+
       [N.G4, 0.75, [N.C3, N.E4]],
       [N.G4, 0.25, null],
       [N.G5, 1.0,  [N.C3, N.E4, N.G4]],
-      [N.E5, 1.0,  null],
+      [N.E5, 1.0,  [N.C3, N.G4]],
       [N.C5, 1.0,  [N.F3, N.A3, N.C4]],
-      [N.B4, 1.0,  null],
-      [N.A4, 1.5,  [N.F3, N.A3, N.C4]],
-      // Pause
-      [0,    0.5,  null],
-      // Happy birthday to you!
+      [N.B4, 1.0,  [N.F3, N.A3]],
+      [N.A4, 1.4,  [N.F3, N.A3, N.C4]],
+      [0,    0.4,  null],
+
       [N.F5, 0.75, [N.F3, N.A3, N.C4]],
       [N.F5, 0.25, null],
       [N.E5, 1.0,  [N.C3, N.E4, N.G4]],
-      [N.C5, 1.0,  null],
+      [N.C5, 1.0,  [N.C3, N.E4]],
       [N.D5, 1.0,  [N.G3, N.B4]],
-      [N.C5, 2.2,  [N.C3, N.E4, N.G4]],
-      // Gentle rest before loop
-      [0,    1.2,  null],
+      [N.C5, 2.0,  [N.C3, N.E4, N.G4]],
+      [0,    0.8,  null],
     ];
-
-    const BEAT_MS = 420;
 
     function ensureCtx() {
       if (!audioCtx) {
@@ -125,9 +170,9 @@
       return audioCtx;
     }
 
-    function playTone(freq, durationSec, type, volume, delaySec = 0) {
+    function playVoice(freq, durationSec, type, volume, attack = 0.03, delay = 0) {
       if (!audioCtx || !freq) return;
-      const now = audioCtx.currentTime + delaySec;
+      const now = audioCtx.currentTime + delay;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
 
@@ -135,40 +180,84 @@
       osc.frequency.setValueAtTime(freq, now);
 
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(volume, now + 0.025);
+      gain.gain.linearRampToValueAtTime(volume, now + attack);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(now);
-      osc.stop(now + durationSec + 0.03);
+      osc.stop(now + durationSec + 0.05);
     }
 
     function scheduleNext() {
       if (!isPlaying) return;
-      const [freq, beats, chord] = SONG[stepIndex];
-      const durMs = beats * BEAT_MS;
+
+      const isBday = currentTrack === "birthday";
+      const notes = isBday ? BIRTHDAY : SERENADE;
+      const beatMs = isBday ? 330 : 540;
+
+      const [freq, beats, chord] = notes[stepIndex % notes.length];
+      const durMs = beats * beatMs;
       const durSec = Math.max(0.18, durMs / 1000);
 
-      if (freq > 0) {
-        // Warm music-box / synth lead
-        playTone(freq, durSec * 1.15, "triangle", 0.12);
-        // Subtle sparkly overtone
-        playTone(freq * 2, durSec * 0.65, "sine", 0.03);
-      }
-      if (chord) {
-        chord.forEach((cf) => {
-          playTone(cf, durSec * 1.4, "sine", 0.045);
-        });
+      if (isBday) {
+        // Lively bright birthday synth
+        if (freq > 0) {
+          playVoice(freq, durSec * 1.05, "triangle", 0.13, 0.015);
+          playVoice(freq * 2, durSec * 0.55, "sine", 0.035, 0.01);
+        }
+        if (chord) {
+          chord.forEach((cf) => playVoice(cf, durSec * 1.2, "sine", 0.048, 0.015));
+        }
+      } else {
+        // Expressive classical Schubert Serenade timbre
+        if (freq > 0) {
+          playVoice(freq, durSec * 1.35, "sine", 0.11, 0.05);
+          playVoice(freq, durSec * 1.15, "triangle", 0.04, 0.06);
+        }
+        if (chord) {
+          chord.forEach((cf, idx) => {
+            playVoice(cf, durSec * 1.65, "sine", 0.038, 0.04, idx * 0.025);
+          });
+        }
       }
 
-      stepIndex = (stepIndex + 1) % SONG.length;
+      stepIndex = (stepIndex + 1) % notes.length;
       timerId = setTimeout(scheduleNext, durMs);
     }
 
-    function start() {
-      if (isPlaying) return;
+    function updateBtn() {
+      musicBtn.classList.toggle("playing", isPlaying);
+      musicBtn.setAttribute("aria-pressed", String(isPlaying));
+      if (!isPlaying) {
+        musicLabel.textContent = "PLAY MUSIC";
+      } else {
+        musicLabel.textContent =
+          currentTrack === "birthday" ? "HAPPY BIRTHDAY" : "SCHUBERT: SERENADE";
+      }
+    }
+
+    function setTrack(trackName) {
+      if (currentTrack === trackName) {
+        updateBtn();
+        return;
+      }
+      currentTrack = trackName;
+      stepIndex = 0;
+      if (isPlaying) {
+        clearTimeout(timerId);
+        scheduleNext();
+      }
+      updateBtn();
+    }
+
+    function start(trackName = currentTrack) {
       if (!ensureCtx()) return;
+      currentTrack = trackName;
+      if (isPlaying) {
+        updateBtn();
+        return;
+      }
       isPlaying = true;
       updateBtn();
       scheduleNext();
@@ -182,41 +271,57 @@
 
     function toggle() {
       if (isPlaying) stop();
-      else start();
+      else start(currentTrack);
     }
 
     function fanfare() {
       if (!ensureCtx()) return;
       [N.C5, N.E5, N.G5, N.C5 * 2].forEach((f, idx) => {
-        playTone(f, 0.38, "triangle", 0.14, idx * 0.08);
+        playVoice(f, 0.36, "triangle", 0.13, 0.015, idx * 0.075);
       });
     }
 
-    function updateBtn() {
-      musicBtn.classList.toggle("playing", isPlaying);
-      musicBtn.setAttribute("aria-pressed", String(isPlaying));
-      musicLabel.textContent = isPlaying ? "BDAY SONG: ON" : "PLAY BDAY SONG";
-    }
-
-    return { start, stop, toggle, fanfare, isRunning: () => isPlaying };
+    return { start, stop, toggle, setTrack, fanfare };
   })();
 
   musicBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    BirthdaySynth.toggle();
+    AudioEngine.toggle();
   });
 
-  // Auto-start Happy Birthday song on the user's first interaction anywhere
+  // Start Schubert's Serenade automatically on first user gesture
   let autoStarted = false;
   function unlockMusicOnce() {
     if (autoStarted) return;
     autoStarted = true;
-    BirthdaySynth.start();
+    AudioEngine.start(state.currentStep === 5 ? "birthday" : "serenade");
     document.removeEventListener("pointerdown", unlockMusicOnce);
     document.removeEventListener("keydown", unlockMusicOnce);
   }
   document.addEventListener("pointerdown", unlockMusicOnce, { once: true });
   document.addEventListener("keydown", unlockMusicOnce, { once: true });
+
+  // -------------------- Navigation --------------------
+  function goToStep(stepNum) {
+    state.currentStep = stepNum;
+    screens.forEach((screen) => {
+      screen.classList.toggle("active", Number(screen.dataset.screen) === stepNum);
+    });
+    candleSteps.forEach((candle) => {
+      const idx = Number(candle.dataset.step);
+      candle.classList.toggle("completed", idx < stepNum);
+      candle.classList.toggle("active", idx === stepNum);
+    });
+
+    // Switch music: lively Happy Birthday ONLY on Cake Screen 5; Schubert Serenade everywhere else
+    AudioEngine.setTrack(stepNum === 5 ? "birthday" : "serenade");
+
+    if (stepNum === 6) {
+      pickAlternatingPortrait();
+      renderPostcard();
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   // =========================================================
   // NEON CONFETTI ENGINE
@@ -329,7 +434,7 @@
     nameError.textContent = "";
     state.viewerName = cleaned;
     syncViewerName();
-    BirthdaySynth.start();
+    AudioEngine.start("serenade");
     launchConfetti(45, 0.55);
     goToStep(2);
   });
@@ -400,13 +505,15 @@
     goToStep(4);
   });
 
-  // -------------------- Screen 4: Money Question (Unclickable Runaway No) --------------------
+  // -------------------- Screen 4: Money Question (Runaway No + Mandatory Copy) --------------------
   const moneyArena = $("#money-arena");
   const btnMoneyYes = $("#btn-money-yes");
   const btnMoneyNo = $("#btn-money-no");
   const moneyHint = $("#money-hint");
   const moneyQuestionView = $("#money-question-view");
   const moneyRevealView = $("#money-reveal-view");
+  const btnMoneyContinue = $("#btn-money-continue");
+  const copyGateNote = $("#copy-gate-note");
 
   const NO_LABELS = ["NO", "WAIT—", "NICE TRY!", "TOO SLOW!", "CATCH ME!", "CLICK YES!"];
   const NO_HINTS = [
@@ -520,11 +627,10 @@
   btnMoneyYes.addEventListener("click", () => {
     moneyQuestionView.classList.add("hidden");
     moneyRevealView.classList.remove("hidden");
-    launchConfetti(90, 0.5);
-    BirthdaySynth.fanfare();
+    launchConfetti(85, 0.5);
   });
 
-  // Copy OPAY Account
+  // Copy OPAY Account — REQUIRED before moving to the next page!
   const ACCOUNT_NUMBER = "7069264849";
   $("#btn-copy-account").addEventListener("click", async () => {
     let copied = false;
@@ -551,6 +657,15 @@
       }
       document.body.removeChild(tmp);
     }
+
+    // Unlock the Continue button now that they copied the account number
+    state.accountCopied = true;
+    btnMoneyContinue.disabled = false;
+    btnMoneyContinue.classList.remove("btn-locked");
+    btnMoneyContinue.textContent = "SHOW ME THE CAKE →";
+    copyGateNote.textContent = "Account copied! You can now continue to the cake.";
+    copyGateNote.classList.add("unlocked");
+
     $("#copy-label").textContent = copied ? "COPIED!" : "7069264849";
     showToast("Account 7069264849 (OPAY) copied!");
     setTimeout(() => {
@@ -558,8 +673,11 @@
     }, 2200);
   });
 
-  // Straight to Birthday Cake (Screen 5)!
-  $("#btn-money-continue").addEventListener("click", () => {
+  btnMoneyContinue.addEventListener("click", () => {
+    if (!state.accountCopied) {
+      showToast("Please copy the account number first!");
+      return;
+    }
     goToStep(5);
   });
 
@@ -605,7 +723,7 @@
   interactiveCake.addEventListener("click", async () => {
     if (state.cakeLit) {
       launchConfetti(55, 0.45);
-      BirthdaySynth.fanfare();
+      AudioEngine.fanfare();
       return;
     }
     state.cakeLit = true;
@@ -615,7 +733,7 @@
     cakeSubtext.textContent = "The candles are blazing and the party is officially ON!";
     cakeAfterActions.classList.remove("hidden");
 
-    BirthdaySynth.fanfare();
+    AudioEngine.fanfare();
     launchConfetti(140, 0.45);
     setTimeout(() => launchConfetti(80, 0.35), 350);
 
@@ -629,7 +747,7 @@
 
   // -------------------- Screen 6: VIP Postcard & PNG Export --------------------
   function renderPostcard() {
-    $("#postcard-wish-text").textContent = `"${state.wish || "Wishing you the happiest birthday ever!"}"`;
+    $("#postcard-wish-text").textContent = state.wish || "Wishing you the happiest birthday ever!";
     $("#postcard-from-name").textContent = state.viewerName || "Friend";
 
     const relEl = $("#postcard-rel-badge");
@@ -655,15 +773,16 @@
     });
 
     const lines = [
-      `*HAPPY BIRTHDAY, FLOURISH OLAIYA!*`,
+      `*Celebrating with Flourish on his special day!*`,
       ``,
-      `*Wish from ${state.viewerName}*${state.relationship ? ` (${state.relationship})` : ""}:`,
-      `"${state.wish}"`,
+      `I wish him ...`,
+      `${state.wish}`,
       ``,
       `*Flourish in 3 words:* ${state.words.join(" • ")}`,
+      `*From:* ${state.viewerName}${state.relationship ? ` (${state.relationship})` : ""}`,
     ];
     if (state.stamps.length) lines.push(`*Vibes:* ${state.stamps.join(", ")}`);
-    lines.push(``, `Candles lit on celebrate-my-bday-with-me.netlify.app!`);
+    lines.push(``, `celebrate-my-bday-with-me.netlify.app`);
 
     $("#btn-share-whatsapp").setAttribute(
       "href",
@@ -671,7 +790,43 @@
     );
   }
 
-  function downloadPostcardPNG() {
+  function loadImage(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function drawCoverImage(c, img, x, y, w, h, radius) {
+    c.save();
+    roundRect(c, x, y, w, h, radius);
+    c.clip();
+
+    const imgRatio = img.naturalWidth / img.naturalHeight;
+    const boxRatio = w / h;
+    let drawW, drawH, offsetX, offsetY;
+
+    if (imgRatio > boxRatio) {
+      drawH = h;
+      drawW = h * imgRatio;
+      offsetX = x - (drawW - w) / 2;
+      offsetY = y;
+    } else {
+      drawW = w;
+      drawH = w / imgRatio;
+      offsetX = x;
+      // Bias crop toward top (18%) so portrait face is centered cleanly
+      offsetY = y - (drawH - h) * 0.18;
+    }
+
+    c.drawImage(img, offsetX, offsetY, drawW, drawH);
+    c.restore();
+  }
+
+  async function downloadPostcardPNG() {
     const W = 1080;
     const H = 760;
     const cnv = document.createElement("canvas");
@@ -679,47 +834,45 @@
     cnv.height = H;
     const c = cnv.getContext("2d");
 
-    // Acid-lime & electric neo-brutalist canvas
+    // Background
     c.fillStyle = "#1C0B38";
     c.fillRect(0, 0, W, H);
 
-    // Card shadow
+    // Card hard shadow
     c.fillStyle = "#FF1F8F";
-    roundRect(c, 56, 56, W - 96, H - 96, 34);
+    roundRect(c, 54, 54, W - 92, H - 92, 34);
     c.fill();
 
-    // Main card
+    // Main card surface
     c.fillStyle = "#FFFDF5";
-    roundRect(c, 40, 40, W - 96, H - 96, 34);
+    roundRect(c, 38, 38, W - 92, H - 92, 34);
     c.fill();
     c.strokeStyle = "#120624";
     c.lineWidth = 8;
     c.stroke();
 
-    // Header
-    c.fillStyle = "#2E3BFF";
-    c.font = "bold 22px 'Space Grotesk', sans-serif";
-    c.fillText("CELEBRATE MY BDAY WITH ME", 88, 114);
-
+    // Top headline: "Celebrating with Flourish on his special day!"
     c.fillStyle = "#120624";
-    c.font = "bold 50px 'Bungee', sans-serif";
-    c.fillText("FLOURISH OLAIYA", 88, 174);
+    c.font = "bold 32px 'Bungee', sans-serif";
+    c.fillText("Celebrating with Flourish", 80, 114);
+    c.fillStyle = "#FF1F8F";
+    c.fillText("on his special day!", 80, 156);
 
-    // VIP Stamp
+    // VIP Badge top-right
     c.save();
-    c.translate(W - 165, 130);
-    c.rotate(0.1);
+    c.translate(W - 156, 120);
+    c.rotate(0.08);
     c.fillStyle = "#D4FF00";
-    roundRect(c, -66, -40, 132, 80, 14);
+    roundRect(c, -62, -38, 124, 76, 14);
     c.fill();
     c.strokeStyle = "#120624";
     c.lineWidth = 5;
     c.stroke();
     c.fillStyle = "#120624";
-    c.font = "bold 22px 'Bungee', sans-serif";
+    c.font = "bold 20px 'Bungee', sans-serif";
     c.textAlign = "center";
     c.fillText("★ VIP", 0, -4);
-    c.fillText("PASS", 0, 24);
+    c.fillText("PASS", 0, 22);
     c.restore();
 
     // Divider
@@ -727,52 +880,96 @@
     c.lineWidth = 4;
     c.setLineDash([12, 8]);
     c.beginPath();
-    c.moveTo(88, 210);
-    c.lineTo(W - 104, 210);
+    c.moveTo(80, 184);
+    c.lineTo(W - 96, 184);
     c.stroke();
     c.setLineDash([]);
 
-    // Quote
-    c.fillStyle = "#120624";
-    c.font = "bold 32px 'Space Grotesk', sans-serif";
-    const nextY = drawWrapped(c, `"${state.wish}"`, 88, 276, W - 196, 44, 5);
+    // Left Portrait Frame (alternating photo!)
+    const photoX = 80;
+    const photoY = 212;
+    const photoW = 265;
+    const photoH = 340;
 
-    // 3 Words box
-    const wy = Math.max(nextY + 34, 468);
+    c.fillStyle = "#120624";
+    roundRect(c, photoX + 8, photoY + 8, photoW, photoH, 20);
+    c.fill();
+
+    c.fillStyle = "#FFE600";
+    roundRect(c, photoX, photoY, photoW, photoH, 20);
+    c.fill();
+    c.strokeStyle = "#120624";
+    c.lineWidth = 6;
+    c.stroke();
+
+    const portraitImg = await loadImage(state.cardPhoto);
+    if (portraitImg) {
+      drawCoverImage(c, portraitImg, photoX + 10, photoY + 10, photoW - 20, photoH - 20, 12);
+      c.strokeStyle = "#120624";
+      c.lineWidth = 3.5;
+      roundRect(c, photoX + 10, photoY + 10, photoW - 20, photoH - 20, 12);
+      c.stroke();
+    }
+
+    // Right column: "I wish him ..." + Exact Wish Text
+    const textX = 384;
+    const textMaxW = W - textX - 96;
+
+    c.fillStyle = "#FF1F8F";
+    c.font = "bold 24px 'Syne', 'Space Grotesk', sans-serif";
+    c.fillText("I wish him ...", textX, 246);
+
+    c.fillStyle = "#120624";
+    c.font = "bold 28px 'Space Grotesk', sans-serif";
+    const wishRaw = state.wish || "Wishing you the happiest birthday ever!";
+    const nextY = drawWrapped(c, wishRaw, textX, 294, textMaxW, 38, 6);
+
+    // 3 Words Pill Box
+    const wordsY = Math.max(nextY + 26, 466);
     c.fillStyle = "#F5F0FF";
-    roundRect(c, 88, wy, W - 196, 94, 18);
+    roundRect(c, textX, wordsY, textMaxW, 86, 16);
     c.fill();
     c.strokeStyle = "#120624";
     c.lineWidth = 4;
     c.stroke();
 
     c.fillStyle = "#2E3BFF";
-    c.font = "bold 18px 'Space Grotesk', sans-serif";
-    c.fillText("FLOURISH IN 3 WORDS", 114, wy + 34);
+    c.font = "bold 16px 'Space Grotesk', sans-serif";
+    c.fillText("FLOURISH IN 3 WORDS", textX + 20, wordsY + 30);
 
     c.fillStyle = "#FF1F8F";
-    c.font = "bold 28px 'Bungee', sans-serif";
-    c.fillText(state.words.filter(Boolean).join("  •  "), 114, wy + 72);
+    c.font = "bold 23px 'Bungee', sans-serif";
+    c.fillText(state.words.filter(Boolean).join(" • "), textX + 20, wordsY + 66);
 
-    // Footer
+    // Footer Divider
+    c.strokeStyle = "#120624";
+    c.lineWidth = 3.5;
+    c.setLineDash([10, 8]);
+    c.beginPath();
+    c.moveTo(80, H - 148);
+    c.lineTo(W - 96, H - 148);
+    c.stroke();
+    c.setLineDash([]);
+
+    // Footer From & Perks
+    c.fillStyle = "#120624";
+    c.font = "bold 18px 'Space Grotesk', sans-serif";
+    c.fillText("FROM", 80, H - 114);
+
+    c.font = "bold 30px 'Bungee', sans-serif";
+    const fromTxt = state.relationship ? `${state.viewerName} • ${state.relationship}` : state.viewerName;
+    c.fillText(fromTxt, 80, H - 78);
+
     c.fillStyle = "#120624";
     c.font = "bold 20px 'Space Grotesk', sans-serif";
-    c.fillText("FROM", 88, H - 122);
-
-    c.font = "bold 34px 'Bungee', sans-serif";
-    const fromTxt = state.relationship ? `${state.viewerName} • ${state.relationship}` : state.viewerName;
-    c.fillText(fromTxt, 88, H - 82);
-
-    c.fillStyle = "#120624";
-    c.font = "bold 22px 'Space Grotesk', sans-serif";
     c.textAlign = "right";
-    c.fillText("★ BLESSED  •  ✦ CAKE LIT", W - 104, H - 84);
+    c.fillText("★ BLESSED  •  ✦ CAKE LIT", W - 96, H - 82);
 
     const a = document.createElement("a");
-    a.download = `Flourish-VIP-Bday-Pass-${(state.viewerName || "friend").replace(/\s+/g, "-")}.png`;
+    a.download = `Celebrating-with-Flourish-${(state.viewerName || "friend").replace(/\s+/g, "-")}.png`;
     a.href = cnv.toDataURL("image/png");
     a.click();
-    showToast("VIP Pass downloaded!");
+    showToast("Postcard downloaded!");
   }
 
   function roundRect(c, x, y, w, h, r) {
@@ -799,7 +996,7 @@
         count++;
         if (count >= maxLines - 1) {
           const rest = words.slice(i).join(" ");
-          c.fillText(rest.length > 50 ? `${rest.slice(0, 47)}...` : rest, x, cy);
+          c.fillText(rest.length > 42 ? `${rest.slice(0, 39)}...` : rest, x, cy);
           return cy;
         }
       } else {
@@ -819,6 +1016,7 @@
     state.wish = "";
     state.stamps = [];
     state.words = ["", "", ""];
+    state.accountCopied = false;
     state.cakeLit = false;
     state.savedToDb = false;
 
@@ -828,6 +1026,7 @@
     wordInputs.forEach((i) => (i.value = ""));
     $$(".pill-btn.selected").forEach((p) => p.classList.remove("selected"));
 
+    // Reset Screen 4 (Money + Mandatory Copy Gate)
     moneyQuestionView.classList.remove("hidden");
     moneyRevealView.classList.add("hidden");
     dodgeCount = 0;
@@ -838,6 +1037,13 @@
     btnMoneyYes.style.transform = "";
     moneyHint.textContent = "Go ahead, try clicking NO...";
 
+    btnMoneyContinue.disabled = true;
+    btnMoneyContinue.classList.add("btn-locked");
+    btnMoneyContinue.textContent = "COPY ACCOUNT FIRST TO CONTINUE";
+    copyGateNote.textContent = "Copy the account number above to unlock the next page.";
+    copyGateNote.classList.remove("unlocked");
+
+    // Reset Screen 5 (Cake)
     interactiveCake.classList.remove("lit");
     cakeTapPill.textContent = "TAP TO LIGHT";
     cakeHeadline.textContent = "TAP THE CAKE TO LIGHT IT UP!";
