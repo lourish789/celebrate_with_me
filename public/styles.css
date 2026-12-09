@@ -137,9 +137,38 @@ h2,
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  position: relative;
   gap: 10px;
-  flex-wrap: wrap;
+  min-height: 44px;
+}
+
+.top-back-btn {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: "Bungee", sans-serif;
+  font-size: 1.15rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.15s ease;
+}
+
+.top-back-btn:hover {
+  background: var(--cyan);
+  transform: translateY(-50%) translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
 }
 
 .music-btn,

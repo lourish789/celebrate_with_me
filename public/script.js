@@ -301,7 +301,29 @@
   document.addEventListener("pointerdown", unlockMusicOnce, { once: true });
   document.addEventListener("keydown", unlockMusicOnce, { once: true });
 
-  // -------------------- Navigation --------------------
+  // -------------------- Navigation & Top Back Arrow --------------------
+  const topBackBtn = $("#btn-top-back");
+
+  function updateTopBackVisibility() {
+    if (!topBackBtn) return;
+    // Show simple back arrow on prompt steps (2, 3, 4, 5); hide on Step 1 & Finale (6)
+    const showBack = state.currentStep >= 2 && state.currentStep <= 5;
+    topBackBtn.classList.toggle("hidden", !showBack);
+  }
+
+  topBackBtn.addEventListener("click", () => {
+    if (state.currentStep === 4 && !moneyRevealView.classList.contains("hidden")) {
+      // If on OPAY reveal view, go back to the Yes/No question cleanly
+      moneyRevealView.classList.add("hidden");
+      moneyQuestionView.classList.remove("hidden");
+      resetMoneyNoPosition();
+      return;
+    }
+    if (state.currentStep > 1) {
+      goToStep(state.currentStep - 1);
+    }
+  });
+
   function goToStep(stepNum) {
     state.currentStep = stepNum;
     screens.forEach((screen) => {
@@ -312,6 +334,13 @@
       candle.classList.toggle("completed", idx < stepNum);
       candle.classList.toggle("active", idx === stepNum);
     });
+
+    updateTopBackVisibility();
+
+    // Ensure Step 4 starts with YES and NO calmly side-by-side before NO starts dodging
+    if (stepNum === 4 && !moneyQuestionView.classList.contains("hidden")) {
+      resetMoneyNoPosition();
+    }
 
     // Switch music: lively Happy Birthday ONLY on Cake Screen 5; Schubert Serenade everywhere else
     AudioEngine.setTrack(stepNum === 5 ? "birthday" : "serenade");
@@ -526,6 +555,16 @@
   let dodgeCount = 0;
   let lastDodge = 0;
 
+  function resetMoneyNoPosition() {
+    dodgeCount = 0;
+    btnMoneyNo.classList.remove("dodging");
+    btnMoneyNo.style.left = "";
+    btnMoneyNo.style.top = "";
+    btnMoneyNo.textContent = "NO";
+    btnMoneyYes.style.transform = "";
+    moneyHint.textContent = "Go ahead, choose YES or NO...";
+  }
+
   function dodgeNo(pointerX = null, pointerY = null) {
     const now = Date.now();
     if (now - lastDodge < 70) return;
@@ -604,7 +643,9 @@
     blockNo(e);
   });
 
+  // Proximity radar activates AFTER the first hover/tap on NO, so YES and NO sit calmly side-by-side at first
   moneyArena.addEventListener("mousemove", (e) => {
+    if (dodgeCount === 0) return;
     const r = btnMoneyNo.getBoundingClientRect();
     if (Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) < 78) {
       dodgeNo(e.clientX, e.clientY);
@@ -614,6 +655,7 @@
   moneyArena.addEventListener(
     "touchmove",
     (e) => {
+      if (dodgeCount === 0) return;
       const t = e.touches && e.touches[0];
       if (!t) return;
       const r = btnMoneyNo.getBoundingClientRect();
