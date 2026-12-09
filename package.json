@@ -1,0 +1,10 @@
+{
+  "name": "celebrate-my-bday-with-me",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/database": "latest",
+    "@netlify/functions": "latest"
+  }
+}
