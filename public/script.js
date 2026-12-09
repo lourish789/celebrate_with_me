@@ -114,22 +114,11 @@
     let wet = null;
     let noiseBuf = null;
     let playing = false;
-    let trackName = "ost";
+    let trackName = "birthday";
     let timer = null;
     let evIdx = 0;
     let loopStart = 0;
     let loopNo = 0;
-    const bgAudio = $("#bg-ost");
-    let ostFileAvailable = null; // null = unknown, true = mp3 loaded, false = fallback synth
-    if (bgAudio) {
-      bgAudio.volume = 0.34;
-      bgAudio.addEventListener("canplaythrough", () => {
-        ostFileAvailable = true;
-      });
-      bgAudio.addEventListener("error", () => {
-        ostFileAvailable = false;
-      });
-    }
     const pendingLyrics = new Set();
     const lyricListeners = [];
     const trackListeners = [];
@@ -207,51 +196,8 @@
       return { bpm: 168, length: LENGTH, events: ev, transpose: (n) => (n % 2 === 1 ? 2 : 0) };
     }
 
-    // ---------- COOL AMBIENT SOUNDTRACK (fallback if audio/to-be-daegil.mp3 isn't added yet) ----------
-    const N = {
-      D2: 73.42, G2: 98.0, A2: 110.0, Bb2: 116.54, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0,
-      A3: 220.0, Bb3: 233.08, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0,
-      A4: 440.0, Bb4: 466.16, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46,
-    };
-    // Noble, cool, cinematic D-minor OST progression (repeats seamlessly at mellow volume)
-    const DAEGIL_AMBIENT = [
-      [0, 1.5, [N.D2, N.A2, N.D3, N.F3]],
-      [N.A4, 1.5, [N.D3, N.A3]],
-      [N.G4, 0.5, null],
-      [N.F4, 1.0, [N.Bb2, N.F3, N.D4]],
-      [N.E4, 1.0, null],
-      [N.D4, 2.0, [N.Bb2, N.F3, N.A3]],
-
-      [N.F4, 1.0, [N.G2, N.D3, N.Bb3]],
-      [N.G4, 1.0, null],
-      [N.A4, 1.5, [N.A2, N.E3, N.A3]],
-      [N.C5, 0.5, null],
-      [N.D5, 2.0, [N.D2, N.A2, N.F3]],
-
-      [N.E5, 1.0, [N.C3, N.G3, N.C4]],
-      [N.D5, 1.0, null],
-      [N.C5, 1.5, [N.F3, N.A3, N.C4]],
-      [N.A4, 0.5, null],
-      [N.G4, 1.5, [N.G2, N.D3, N.Bb3]],
-      [N.F4, 0.5, null],
-      [N.E4, 1.5, [N.A2, N.E3, N.A3]],
-      [N.D4, 2.5, [N.D2, N.A2, N.D3, N.F3]],
-      [0, 1.0, null],
-    ];
-
-    function buildOstFallback() {
-      const ev = [];
-      let b = 0;
-      DAEGIL_AMBIENT.forEach(([f, d, chord]) => {
-        if (f) ev.push({ b, kind: "slead", f, d });
-        if (chord) ev.push({ b, kind: "spad", fs: chord, d });
-        b += d;
-      });
-      return { bpm: 84, length: b, events: ev, transpose: () => 0 };
-    }
-
-    const TRACKS = { birthday: buildBirthday(), ost: buildOstFallback() };
-    const TRACK_LABELS = { birthday: "HAPPY BDAY FLOURISH", ost: "TO BE DAEGIL" };
+    const TRACKS = { birthday: buildBirthday() };
+    const TRACK_LABELS = { birthday: "HAPPY BDAY FLOURISH" };
 
     // ---------- Synth plumbing ----------
     function ensureCtx() {
@@ -459,39 +405,12 @@
       trackListeners.forEach((fn) => fn(trackName, playing));
     }
 
-    function stopOstMp3() {
-      if (bgAudio && !bgAudio.paused) {
-        bgAudio.pause();
-      }
-    }
-
-    function playCurrentTrack() {
-      clearInterval(timer);
-      clearLyrics();
-
-      if (trackName === "ost" && bgAudio && ostFileAvailable !== false) {
-        bgAudio.volume = 0.34;
-        const p = bgAudio.play();
-        if (p && typeof p.catch === "function") {
-          p.catch(() => {
-            ostFileAvailable = false;
-            if (playing && trackName === "ost") restartClock();
-          });
-        }
-        return;
-      }
-
-      stopOstMp3();
-      restartClock();
-    }
-
-    function start(name = trackName) {
+    function start() {
       if (!ensureCtx()) return;
-      const changed = name !== trackName;
-      trackName = name;
-      if (playing && !changed) return notify();
+      trackName = "birthday";
+      if (playing) return notify();
       playing = true;
-      playCurrentTrack();
+      restartClock();
       notify();
     }
 
@@ -499,22 +418,14 @@
       playing = false;
       clearInterval(timer);
       clearLyrics();
-      stopOstMp3();
       notify();
     }
 
-    function restart(name = trackName) {
+    function restart() {
       if (!ensureCtx()) return;
-      trackName = name;
+      trackName = "birthday";
       playing = true;
-      playCurrentTrack();
-      notify();
-    }
-
-    function setTrack(name) {
-      if (name === trackName) return;
-      trackName = name;
-      if (playing) playCurrentTrack();
+      restartClock();
       notify();
     }
 
@@ -527,13 +438,11 @@
       start,
       stop,
       restart,
-      setTrack,
       fanfare,
       toggle: () => (playing ? stop() : start()),
-      switchTrack: () => start(trackName === "birthday" ? "ost" : "birthday"),
       onLyric: (fn) => lyricListeners.push(fn),
       onChange: (fn) => trackListeners.push(fn),
-      label: (name) => TRACK_LABELS[name],
+      label: (name) => TRACK_LABELS[name] || "HAPPY BDAY FLOURISH",
       get track() { return trackName; },
       get isPlaying() { return playing; },
       LYRICS,
@@ -546,38 +455,13 @@
   AudioEngine.onChange((name, playing) => {
     musicBtn.classList.toggle("playing", playing);
     musicBtn.setAttribute("aria-pressed", String(playing));
-    musicLabel.textContent = playing ? AudioEngine.label(name) : "PLAY MUSIC";
+    musicLabel.textContent = playing ? AudioEngine.label(name) : "PLAY BDAY SONG";
   });
 
   musicBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    autoStarted = true;
     AudioEngine.toggle();
   });
-
-  $("#btn-music-switch").addEventListener("click", (e) => {
-    e.stopPropagation();
-    autoStarted = true;
-    AudioEngine.switchTrack();
-    showToast(`Now playing: ${AudioEngine.label(AudioEngine.track)}`);
-  });
-
-  // Background OST ("To Be Daegil") everywhere by default; lively Happy Birthday ONLY on the Cake (Screen 5).
-  const trackForStep = (step) => (step === 5 ? "birthday" : "ost");
-
-  // Start the music on the first user gesture (browsers block autoplay)
-  let autoStarted = false;
-  function unlockMusicOnce(e) {
-    // Let the music buttons handle their own first click (otherwise start + toggle = silence)
-    if (e && e.target && e.target.closest && e.target.closest(".music-group")) return;
-    document.removeEventListener("pointerdown", unlockMusicOnce);
-    document.removeEventListener("keydown", unlockMusicOnce);
-    if (autoStarted) return;
-    autoStarted = true;
-    AudioEngine.start(trackForStep(state.currentStep));
-  }
-  document.addEventListener("pointerdown", unlockMusicOnce);
-  document.addEventListener("keydown", unlockMusicOnce);
 
   // =========================================================
   // SING-ALONG KARAOKE
@@ -639,7 +523,10 @@
 
     if (stepNum === 4 && !moneyQuestionView.classList.contains("hidden")) resetMoneyNoPosition();
 
-    AudioEngine.setTrack(trackForStep(stepNum));
+    // Silence everywhere except the Cake screen (Screen 5), where Happy Birthday plays
+    if (stepNum !== 5) {
+      AudioEngine.stop();
+    }
 
     if (stepNum === 6) {
       pickAlternatingPortrait();
@@ -822,8 +709,6 @@
   let audioChunks = [];
   let recordTimer = null;
   let recordSeconds = 0;
-  let musicWasPlayingBeforeRec = false;
-  const MAX_RECORD_SECONDS = 60;
 
   function fmtSec(sec) {
     const m = String(Math.floor(sec / 60)).padStart(2, "0");
@@ -843,7 +728,7 @@
     btnVoiceRecord.classList.remove("hidden");
     btnVoiceStop.classList.add("hidden");
     voiceBox.classList.remove("recording");
-    voiceTimerEl.textContent = "00:00 / 01:00";
+    voiceTimerEl.textContent = "00:00";
     voiceHint.textContent = "Speak your mind — Flourish will hear it privately in the Wish Vault.";
   }
 
@@ -854,10 +739,6 @@
     }
     voiceBox.classList.remove("recording");
     btnVoiceStop.classList.add("hidden");
-    if (musicWasPlayingBeforeRec) {
-      AudioEngine.start(trackForStep(state.currentStep));
-      musicWasPlayingBeforeRec = false;
-    }
   }
 
   async function startRecording() {
@@ -868,8 +749,7 @@
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      musicWasPlayingBeforeRec = AudioEngine.isPlaying;
-      if (musicWasPlayingBeforeRec) AudioEngine.stop();
+      AudioEngine.stop();
 
       const mimeCandidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
       const chosenMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "";
@@ -907,14 +787,11 @@
       btnVoiceStop.classList.remove("hidden");
       voicePreview.classList.add("hidden");
       voiceHint.textContent = "Recording... speak from the heart!";
-      voiceTimerEl.textContent = "00:00 / 01:00";
+      voiceTimerEl.textContent = "00:00";
 
       recordTimer = setInterval(() => {
         recordSeconds += 1;
-        voiceTimerEl.textContent = `${fmtSec(recordSeconds)} / 01:00`;
-        if (recordSeconds >= MAX_RECORD_SECONDS) {
-          stopRecording();
-        }
+        voiceTimerEl.textContent = fmtSec(recordSeconds);
       }, 1000);
     } catch {
       voiceHint.textContent = "Microphone access was blocked — allow mic permission or type your wish above.";
