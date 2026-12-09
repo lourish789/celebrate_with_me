@@ -175,9 +175,37 @@
 
         <form id="form-step-2" class="step-form" novalidate>
           <div class="note-card-wrap">
-            <textarea id="viewer-wish" class="brutal-textarea" rows="4" maxlength="400" placeholder="Happy Birthday Flourish!! Wishing you soft life, crazy wins, endless laughter..." required></textarea>
-            <span class="char-count"><span id="wish-char-count">0</span>/400</span>
+            <textarea id="viewer-wish" class="brutal-textarea" rows="5" maxlength="2000" placeholder="Happy Birthday Flourish!! Pour out your heart — you have up to 2,000 characters, or record a voice note below..." required></textarea>
+            <span class="char-count"><span id="wish-char-count">0</span>/2000</span>
           </div>
+
+          <!-- Optional Voice Note Recorder -->
+          <div class="voice-box" id="voice-box">
+            <div class="voice-head">
+              <span class="field-label">OR RECORD A VOICE NOTE <span class="optional">(UP TO 60s)</span></span>
+              <span class="voice-timer" id="voice-timer">00:00 / 01:00</span>
+            </div>
+
+            <div class="voice-controls" id="voice-controls">
+              <button type="button" class="btn btn-white btn-sm voice-rec-btn" id="btn-voice-record">
+                <span class="rec-dot" aria-hidden="true"></span>
+                <span id="voice-btn-label">START VOICE NOTE</span>
+              </button>
+              <button type="button" class="btn btn-hot btn-sm hidden" id="btn-voice-stop">
+                STOP RECORDING
+              </button>
+            </div>
+
+            <div class="voice-preview hidden" id="voice-preview">
+              <audio id="voice-audio-preview" controls playsinline></audio>
+              <div class="voice-preview-actions">
+                <button type="button" class="btn btn-white btn-sm" id="btn-voice-rerecord">↺ RE-RECORD</button>
+                <button type="button" class="btn btn-white btn-sm" id="btn-voice-remove">REMOVE</button>
+              </div>
+            </div>
+            <p class="voice-hint" id="voice-hint">Speak your mind — Flourish will hear it privately in the Wish Vault.</p>
+          </div>
+
           <p class="field-error" id="error-wish" role="alert"></p>
 
           <div class="field-group">
@@ -194,11 +222,6 @@
 
           <button type="submit" class="btn btn-hot btn-lg">SEAL MY WISH →</button>
         </form>
-
-        <blockquote class="verse">
-          <p>“The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee.”</p>
-          <cite>Numbers 6:24–25</cite>
-        </blockquote>
       </div>
     </section>
 
@@ -242,11 +265,6 @@
 
           <button type="submit" class="btn btn-hot btn-lg">NEXT UP →</button>
         </form>
-
-        <blockquote class="verse">
-          <p>“I will praise thee; for I am fearfully and wonderfully made.”</p>
-          <cite>Psalm 139:14</cite>
-        </blockquote>
       </div>
     </section>
 
@@ -317,11 +335,6 @@
           <p class="copy-gate-note" id="copy-gate-note">Copy the account number above to unlock the next page.</p>
           <button type="button" class="btn btn-lime btn-lg btn-locked" id="btn-money-continue" disabled>COPY ACCOUNT FIRST TO CONTINUE</button>
         </div>
-
-        <blockquote class="verse">
-          <p>“Every man according as he purposeth in his heart, so let him give… for God loveth a cheerful giver.”</p>
-          <cite>2 Corinthians 9:7</cite>
-        </blockquote>
       </div>
     </section>
 
@@ -379,11 +392,6 @@
           <p class="save-status" id="save-status-msg">Sending your wish to Flourish...</p>
           <button type="button" class="btn btn-lime btn-lg" id="btn-to-keepsake">OPEN MY CARD →</button>
         </div>
-
-        <blockquote class="verse verse-dark">
-          <p>“This is the day which the LORD hath made; we will rejoice and be glad in it.”</p>
-          <cite>Psalm 118:24</cite>
-        </blockquote>
       </div>
     </section>
 
@@ -446,11 +454,6 @@
         <p class="finale-days">We are <b class="js-days">9,000+</b> days strong. It all started from Day 1. 🎉</p>
 
         <button type="button" class="btn btn-white btn-sm" id="btn-replay">↺ SIGN ANOTHER CARD</button>
-
-        <blockquote class="verse">
-          <p>“The path of the just is as the shining light, that shineth more and more unto the perfect day.”</p>
-          <cite>Proverbs 4:18</cite>
-        </blockquote>
       </div>
     </section>
   </main>
@@ -464,6 +467,9 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Background OST player (drop your MP3 at public/audio/to-be-daegil.mp3; falls back to ambient synth if absent) -->
+  <audio id="bg-ost" src="audio/to-be-daegil.mp3" loop preload="auto"></audio>
 
   <script src="script.js"></script>
 </body>

@@ -34,6 +34,9 @@
     cakeLit: false,
     savedToDb: false,
     cardPhoto: PORTRAITS[0],
+    voiceNoteBase64: "",
+    voiceNoteMime: "",
+    voicePreviewUrl: "",
   };
 
   const $ = (sel, parent = document) => parent.querySelector(sel);
@@ -111,11 +114,22 @@
     let wet = null;
     let noiseBuf = null;
     let playing = false;
-    let trackName = "birthday";
+    let trackName = "ost";
     let timer = null;
     let evIdx = 0;
     let loopStart = 0;
     let loopNo = 0;
+    const bgAudio = $("#bg-ost");
+    let ostFileAvailable = null; // null = unknown, true = mp3 loaded, false = fallback synth
+    if (bgAudio) {
+      bgAudio.volume = 0.34;
+      bgAudio.addEventListener("canplaythrough", () => {
+        ostFileAvailable = true;
+      });
+      bgAudio.addEventListener("error", () => {
+        ostFileAvailable = false;
+      });
+    }
     const pendingLyrics = new Set();
     const lyricListeners = [];
     const trackListeners = [];
@@ -193,37 +207,51 @@
       return { bpm: 168, length: LENGTH, events: ev, transpose: (n) => (n % 2 === 1 ? 2 : 0) };
     }
 
-    // ---------- SCHUBERT — STÄNDCHEN (D minor) ----------
+    // ---------- COOL AMBIENT SOUNDTRACK (fallback if audio/to-be-daegil.mp3 isn't added yet) ----------
     const N = {
-      G2: 98.0, A2: 110.0, Bb2: 116.54, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0,
-      A3: 220.0, Bb3: 233.08, C4: 261.63, Cs4: 277.18, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0,
-      A4: 440.0, Bb4: 466.16, C5: 523.25, D5: 587.33, F5: 698.46,
+      D2: 73.42, G2: 98.0, A2: 110.0, Bb2: 116.54, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0,
+      A3: 220.0, Bb3: 233.08, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0,
+      A4: 440.0, Bb4: 466.16, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46,
     };
-    // [melodyHz, beats, chordHz[]]
-    const SERENADE = [
-      [0, 1.0, [N.D3, N.F3, N.A3]], [0, 0.5, [N.F3, N.A3, N.D4]], [0, 0.5, [N.A3, N.D4]], [0, 1.0, [N.D3, N.F3, N.A3]],
-      [N.A4, 0.35, [N.D3, N.F3, N.A3]], [N.Bb4, 0.35, null], [N.A4, 0.3, null], [N.D5, 1.25, [N.F3, N.A3, N.D4]], [N.A4, 0.75, [N.D3, N.A3]],
-      [N.G4, 0.35, [N.G2, N.D3, N.Bb3]], [N.A4, 0.35, null], [N.G4, 0.3, null], [N.D5, 1.25, [N.G3, N.Bb3, N.D4]], [N.G4, 0.75, [N.G3, N.D4]],
-      [N.F4, 0.35, [N.D3, N.F3, N.A3]], [N.G4, 0.35, null], [N.F4, 0.3, null], [N.A4, 1.0, [N.F3, N.A3]], [N.F4, 0.5, null],
-      [N.E4, 0.5, [N.A2, N.E3, N.Cs4]], [N.D4, 1.5, [N.D3, N.F3, N.A3]], [0, 0.5, [N.A3, N.D4]],
-      [N.A4, 0.35, [N.D3, N.F3, N.A3]], [N.Bb4, 0.35, null], [N.A4, 0.3, null], [N.F5, 1.25, [N.Bb2, N.F3, N.D4]], [N.D5, 0.75, [N.Bb3, N.D4]],
-      [N.C5, 0.75, [N.C3, N.G3, N.Bb3]], [N.Bb4, 0.75, null], [N.A4, 1.0, [N.F3, N.A3, N.C4]], [N.G4, 0.75, [N.G3, N.Bb3, N.E4]],
-      [N.F4, 0.75, [N.A2, N.F3, N.A3]], [N.E4, 1.0, [N.A2, N.E3, N.Cs4]], [N.D4, 2.0, [N.D3, N.F3, N.A3]], [0, 0.8, null],
+    // Noble, cool, cinematic D-minor OST progression (repeats seamlessly at mellow volume)
+    const DAEGIL_AMBIENT = [
+      [0, 1.5, [N.D2, N.A2, N.D3, N.F3]],
+      [N.A4, 1.5, [N.D3, N.A3]],
+      [N.G4, 0.5, null],
+      [N.F4, 1.0, [N.Bb2, N.F3, N.D4]],
+      [N.E4, 1.0, null],
+      [N.D4, 2.0, [N.Bb2, N.F3, N.A3]],
+
+      [N.F4, 1.0, [N.G2, N.D3, N.Bb3]],
+      [N.G4, 1.0, null],
+      [N.A4, 1.5, [N.A2, N.E3, N.A3]],
+      [N.C5, 0.5, null],
+      [N.D5, 2.0, [N.D2, N.A2, N.F3]],
+
+      [N.E5, 1.0, [N.C3, N.G3, N.C4]],
+      [N.D5, 1.0, null],
+      [N.C5, 1.5, [N.F3, N.A3, N.C4]],
+      [N.A4, 0.5, null],
+      [N.G4, 1.5, [N.G2, N.D3, N.Bb3]],
+      [N.F4, 0.5, null],
+      [N.E4, 1.5, [N.A2, N.E3, N.A3]],
+      [N.D4, 2.5, [N.D2, N.A2, N.D3, N.F3]],
+      [0, 1.0, null],
     ];
 
-    function buildSerenade() {
+    function buildOstFallback() {
       const ev = [];
       let b = 0;
-      SERENADE.forEach(([f, d, chord]) => {
+      DAEGIL_AMBIENT.forEach(([f, d, chord]) => {
         if (f) ev.push({ b, kind: "slead", f, d });
         if (chord) ev.push({ b, kind: "spad", fs: chord, d });
         b += d;
       });
-      return { bpm: 111, length: b, events: ev, transpose: () => 0 };
+      return { bpm: 84, length: b, events: ev, transpose: () => 0 };
     }
 
-    const TRACKS = { birthday: buildBirthday(), serenade: buildSerenade() };
-    const TRACK_LABELS = { birthday: "HAPPY BDAY FLOURISH", serenade: "SCHUBERT: SERENADE" };
+    const TRACKS = { birthday: buildBirthday(), ost: buildOstFallback() };
+    const TRACK_LABELS = { birthday: "HAPPY BDAY FLOURISH", ost: "TO BE DAEGIL" };
 
     // ---------- Synth plumbing ----------
     function ensureCtx() {
@@ -431,13 +459,39 @@
       trackListeners.forEach((fn) => fn(trackName, playing));
     }
 
+    function stopOstMp3() {
+      if (bgAudio && !bgAudio.paused) {
+        bgAudio.pause();
+      }
+    }
+
+    function playCurrentTrack() {
+      clearInterval(timer);
+      clearLyrics();
+
+      if (trackName === "ost" && bgAudio && ostFileAvailable !== false) {
+        bgAudio.volume = 0.34;
+        const p = bgAudio.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            ostFileAvailable = false;
+            if (playing && trackName === "ost") restartClock();
+          });
+        }
+        return;
+      }
+
+      stopOstMp3();
+      restartClock();
+    }
+
     function start(name = trackName) {
       if (!ensureCtx()) return;
       const changed = name !== trackName;
       trackName = name;
       if (playing && !changed) return notify();
       playing = true;
-      restartClock();
+      playCurrentTrack();
       notify();
     }
 
@@ -445,6 +499,7 @@
       playing = false;
       clearInterval(timer);
       clearLyrics();
+      stopOstMp3();
       notify();
     }
 
@@ -452,14 +507,14 @@
       if (!ensureCtx()) return;
       trackName = name;
       playing = true;
-      restartClock();
+      playCurrentTrack();
       notify();
     }
 
     function setTrack(name) {
       if (name === trackName) return;
       trackName = name;
-      if (playing) restartClock();
+      if (playing) playCurrentTrack();
       notify();
     }
 
@@ -475,7 +530,7 @@
       setTrack,
       fanfare,
       toggle: () => (playing ? stop() : start()),
-      switchTrack: () => start(trackName === "birthday" ? "serenade" : "birthday"),
+      switchTrack: () => start(trackName === "birthday" ? "ost" : "birthday"),
       onLyric: (fn) => lyricListeners.push(fn),
       onChange: (fn) => trackListeners.push(fn),
       label: (name) => TRACK_LABELS[name],
@@ -507,8 +562,8 @@
     showToast(`Now playing: ${AudioEngine.label(AudioEngine.track)}`);
   });
 
-  // Lively birthday song on the welcome, cake & card; calm Serenade while writing.
-  const trackForStep = (step) => (step === 1 || step >= 5 ? "birthday" : "serenade");
+  // Background OST ("To Be Daegil") everywhere by default; lively Happy Birthday ONLY on the Cake (Screen 5).
+  const trackForStep = (step) => (step === 5 ? "birthday" : "ost");
 
   // Start the music on the first user gesture (browsers block autoplay)
   let autoStarted = false;
@@ -747,11 +802,132 @@
   });
 
   // =========================================================
-  // SCREEN 2 — WISH
+  // SCREEN 2 — WISH + VOICE NOTE RECORDER (up to 60s)
   // =========================================================
   const wishInput = $("#viewer-wish");
   const wishCount = $("#wish-char-count");
   const wishError = $("#error-wish");
+
+  const voiceBox = $("#voice-box");
+  const voiceTimerEl = $("#voice-timer");
+  const btnVoiceRecord = $("#btn-voice-record");
+  const btnVoiceStop = $("#btn-voice-stop");
+  const voicePreview = $("#voice-preview");
+  const voiceAudioPreview = $("#voice-audio-preview");
+  const btnVoiceRerecord = $("#btn-voice-rerecord");
+  const btnVoiceRemove = $("#btn-voice-remove");
+  const voiceHint = $("#voice-hint");
+
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let recordTimer = null;
+  let recordSeconds = 0;
+  let musicWasPlayingBeforeRec = false;
+  const MAX_RECORD_SECONDS = 60;
+
+  function fmtSec(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  function clearVoiceNote() {
+    if (state.voicePreviewUrl) {
+      URL.revokeObjectURL(state.voicePreviewUrl);
+    }
+    state.voiceNoteBase64 = "";
+    state.voiceNoteMime = "";
+    state.voicePreviewUrl = "";
+    voiceAudioPreview.src = "";
+    voicePreview.classList.add("hidden");
+    btnVoiceRecord.classList.remove("hidden");
+    btnVoiceStop.classList.add("hidden");
+    voiceBox.classList.remove("recording");
+    voiceTimerEl.textContent = "00:00 / 01:00";
+    voiceHint.textContent = "Speak your mind — Flourish will hear it privately in the Wish Vault.";
+  }
+
+  function stopRecording() {
+    clearInterval(recordTimer);
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+    }
+    voiceBox.classList.remove("recording");
+    btnVoiceStop.classList.add("hidden");
+    if (musicWasPlayingBeforeRec) {
+      AudioEngine.start(trackForStep(state.currentStep));
+      musicWasPlayingBeforeRec = false;
+    }
+  }
+
+  async function startRecording() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+      voiceHint.textContent = "Voice recording isn't supported in this browser — type your wish above!";
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      musicWasPlayingBeforeRec = AudioEngine.isPlaying;
+      if (musicWasPlayingBeforeRec) AudioEngine.stop();
+
+      const mimeCandidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
+      const chosenMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "";
+      mediaRecorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+      audioChunks = [];
+      recordSeconds = 0;
+
+      mediaRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const mime = mediaRecorder.mimeType || chosenMime || "audio/webm";
+        const blob = new Blob(audioChunks, { type: mime });
+        if (state.voicePreviewUrl) URL.revokeObjectURL(state.voicePreviewUrl);
+        state.voicePreviewUrl = URL.createObjectURL(blob);
+        state.voiceNoteMime = mime;
+        voiceAudioPreview.src = state.voicePreviewUrl;
+        voicePreview.classList.remove("hidden");
+        btnVoiceRecord.classList.add("hidden");
+        voiceHint.textContent = "Voice note recorded! Play it back or continue below.";
+        wishError.textContent = "";
+
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          state.voiceNoteBase64 = typeof reader.result === "string" ? reader.result : "";
+        };
+        reader.readAsDataURL(blob);
+      };
+
+      mediaRecorder.start();
+      voiceBox.classList.add("recording");
+      btnVoiceRecord.classList.add("hidden");
+      btnVoiceStop.classList.remove("hidden");
+      voicePreview.classList.add("hidden");
+      voiceHint.textContent = "Recording... speak from the heart!";
+      voiceTimerEl.textContent = "00:00 / 01:00";
+
+      recordTimer = setInterval(() => {
+        recordSeconds += 1;
+        voiceTimerEl.textContent = `${fmtSec(recordSeconds)} / 01:00`;
+        if (recordSeconds >= MAX_RECORD_SECONDS) {
+          stopRecording();
+        }
+      }, 1000);
+    } catch {
+      voiceHint.textContent = "Microphone access was blocked — allow mic permission or type your wish above.";
+    }
+  }
+
+  btnVoiceRecord.addEventListener("click", startRecording);
+  btnVoiceStop.addEventListener("click", stopRecording);
+  btnVoiceRerecord.addEventListener("click", () => {
+    clearVoiceNote();
+    startRecording();
+  });
+  btnVoiceRemove.addEventListener("click", clearVoiceNote);
 
   wishInput.addEventListener("input", () => {
     wishCount.textContent = String(wishInput.value.length);
@@ -767,14 +943,17 @@
 
   $("#form-step-2").addEventListener("submit", (e) => {
     e.preventDefault();
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      stopRecording();
+    }
     const cleaned = wishInput.value.trim();
-    if (!cleaned) {
-      wishError.textContent = "Write a birthday wish for Flourish before continuing!";
+    if (!cleaned && !state.voiceNoteBase64) {
+      wishError.textContent = "Write a birthday wish OR record a voice note for Flourish!";
       wishInput.focus();
       return;
     }
     wishError.textContent = "";
-    state.wish = cleaned;
+    state.wish = cleaned || "Sent Flourish a personal voice note!";
     goToStep(3);
   });
 
@@ -1016,6 +1195,8 @@
           stamps: state.stamps,
           threeWords: state.words,
           pledgedMoney: true,
+          voiceNoteBase64: state.voiceNoteBase64 || undefined,
+          voiceNoteMime: state.voiceNoteMime || undefined,
         }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1545,6 +1726,7 @@
     nameInput.value = "";
     wishInput.value = "";
     wishCount.textContent = "0";
+    clearVoiceNote();
     wordInputs.forEach((i) => (i.value = ""));
     $$(".pill-btn.selected").forEach((p) => p.classList.remove("selected"));
 

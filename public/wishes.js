@@ -107,6 +107,16 @@
             <p class="wish-body">"${escapeHtml(w.wish_text)}"</p>
 
             ${
+              w.voice_note_key
+                ? `<div class="voice-card-wrap" data-voice-wrap="${escapeHtml(w.voice_note_key)}">
+                     <button type="button" class="btn btn-lime btn-sm" data-play-voice="${escapeHtml(w.voice_note_key)}" data-wisher="${escapeHtml(w.viewer_name)}">
+                       ▶ PLAY VOICE NOTE
+                     </button>
+                   </div>`
+                : ""
+            }
+
+            ${
               words.length
                 ? `<div class="wish-tags">${words
                     .map((word) => `<span class="tag-word">#${escapeHtml(word)}</span>`)
@@ -130,6 +140,37 @@
         `;
       })
       .join("");
+
+    grid.querySelectorAll("[data-play-voice]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const key = btn.getAttribute("data-play-voice");
+        const wisher = btn.getAttribute("data-wisher") || "friend";
+        const wrap = btn.closest("[data-voice-wrap]");
+        btn.disabled = true;
+        btn.textContent = "LOADING AUDIO...";
+        try {
+          const res = await fetch(`/api/wishes?voiceKey=${encodeURIComponent(key)}`, {
+            headers: { Authorization: `Bearer ${activePasscode}` },
+          });
+          if (res.status === 401) {
+            lockVault("Session expired. Enter passcode again.");
+            return;
+          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const ext = key.split(".").pop() || "webm";
+          wrap.innerHTML = `
+            <audio controls autoplay src="${url}" style="width:100%;height:38px;margin-bottom:6px;"></audio>
+            <a href="${url}" download="voice-note-${escapeHtml(wisher.replace(/\s+/g, "-"))}.${escapeHtml(ext)}" class="btn btn-white btn-sm">↓ DOWNLOAD VOICE NOTE</a>
+          `;
+        } catch (err) {
+          console.error("Voice load failed:", err);
+          btn.disabled = false;
+          btn.textContent = "▶ RETRY VOICE NOTE";
+        }
+      });
+    });
 
     grid.querySelectorAll("[data-delete-id]").forEach((btn) => {
       btn.addEventListener("click", async () => {

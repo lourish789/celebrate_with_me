@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@netlify/blobs": "^11.1.12",
     "@netlify/database": "latest",
     "@netlify/functions": "latest"
   }
