@@ -1291,7 +1291,7 @@
       ``,
       `“So teach us to number our days, that we may apply our hearts unto wisdom.” — Psalm 90:12`,
       ``,
-      `Won't you celebrate with me? 👉 ${shareUrl()}`
+      `Celebrate with Flourish: ${shareUrl()}`
     );
 
     $("#btn-share-whatsapp").setAttribute("href", `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`);
@@ -1655,7 +1655,7 @@
     c.textAlign = "center";
     c.fillStyle = "rgba(255,253,245,0.75)";
     c.font = "800 18px Syne, sans-serif";
-    c.fillText(`WON'T YOU CELEBRATE WITH ME?  ✦  ${window.location.host || "celebrate with flourish"}`, W / 2, H - 14);
+    c.fillText(`CELEBRATE MY BDAY WITH ME  ✦  ${window.location.host || "celebrate with flourish"}`, W / 2, H - 14);
 
     return cnv;
   }
@@ -1689,7 +1689,7 @@
       await navigator.share({
         files: [file],
         title: "Happy Birthday Flourish!",
-        text: `${DAYS_LABEL} days strong — it all started from Day 1. Won't you celebrate with me? ${shareUrl()}`,
+        text: `${DAYS_LABEL} days strong — it all started from Day 1. Celebrate with Flourish: ${shareUrl()}`,
       });
     } catch (err) {
       if (err && err.name !== "AbortError") showToast("Sharing isn't available — try Download instead.");
